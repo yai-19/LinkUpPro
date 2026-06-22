@@ -1,12 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 namespace LinkUpPro.Core.Application
 {
-    internal class ServicesRegistration
+    public static class ServicesRegistration
     {
+        public static void AddApplicationLayerIoc(this IServiceCollection services)
+        {
+            #region Services IOC
+
+            #endregion
+
+
+            #region AutoMapper
+            services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
+            #endregion
+        }
     }
 }
