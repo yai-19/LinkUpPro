@@ -1,12 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
 
 namespace LinkUpPro.Infrastructure.Shared
 {
-    internal class ServicesRegistration
+    public static class ServicesRegistration
     {
+        public static void AddSharedLayerIoc(this IServiceCollection services, IConfiguration config)
+        {
+            #region Configurations
+            //services.Configure<MailSettings>(config.GetSection("MailSettings"));
+            #endregion
+
+            #region Services IOC
+            //services.AddScoped<IEmailService, EmailService>();
+            #endregion
+
+        }
     }
 }
