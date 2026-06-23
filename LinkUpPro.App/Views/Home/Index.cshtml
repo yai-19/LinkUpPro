@@ -1,8 +1,26 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div style="max-width: 680px; margin: 3rem auto; padding: 0 1rem;">
+    <div style="background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🔗</div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem;">
+            ¡Bienvenido, @User.Identity?.Name!
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.6;">
+            Estás en el Home de LinkUpPro. Aquí irán las publicaciones del feed.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+            <a asp-controller="Perfil" asp-action="Index"
+               style="background: var(--primary); color: white; padding: 12px 28px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: opacity 0.2s;">
+                Mi Perfil
+            </a>
+            <a asp-controller="Solicitudes" asp-action="Index"
+               style="border: 2px solid var(--primary); color: var(--primary); padding: 12px 28px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: opacity 0.2s;">
+                Solicitudes
+            </a>
+        </div>
+    </div>
 </div>

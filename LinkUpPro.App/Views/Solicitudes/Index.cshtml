@@ -1,0 +1,146 @@
+@using LinkUpPro.Core.Application.Interfaces
+@using LinkUpPro.Core.Domain.Entities
+@{
+    ViewData["Title"] = "Solicitudes de amistad";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var pendientes = ViewBag.Pendientes as List<SolicitudRecibidaDto> ?? new();
+    var enviadas = ViewBag.Enviadas as List<SolicitudEnviadaDto> ?? new();
+}
+
+<div class="sol-wrapper">
+
+    <div class="sol-page-header">
+        <h1 class="sol-title">Solicitudes de amistad</h1>
+    </div>
+
+    @if (ViewBag.Exito != null)
+    {
+        <div class="alert-success" style="margin-bottom:1.25rem;">✓ @ViewBag.Exito</div>
+    }
+    @if (ViewBag.ErrorMsg != null)
+    {
+        <div class="alert-error" style="margin-bottom:1.25rem;">@ViewBag.ErrorMsg</div>
+    }
+
+
+    <div class="sol-section">
+        <h2 class="section-title">📬 Pendientes de responder</h2>
+
+        @if (!pendientes.Any())
+        {
+            <p class="sol-empty">No tiene solicitudes de amistad pendientes de responder.</p>
+        }
+        else
+        {
+            <div class="sol-list">
+                @foreach (var s in pendientes)
+                {
+                    var foto = string.IsNullOrEmpty(s.EmisorFoto) ? "/img/default-avatar.png" : s.EmisorFoto;
+                    <div class="sol-card">
+                        <img src="@foto" alt="Foto de @s.EmisorNombre" class="sol-avatar" />
+                        <div class="sol-info">
+                            <p class="sol-nombre">@s.EmisorNombre @s.EmisorApellidos</p>
+                            <p class="sol-username">@@@s.EmisorUsername</p>
+                            <p class="sol-meta">
+                                <span>
+                                    @if (s.AmigosEnComun > 0)
+                                    {
+                                        <a asp-action="AmigosEnComun" asp-route-solicitudId="@s.Id" class="sol-comunes-link">
+                                            @s.AmigosEnComun amigo@(s.AmigosEnComun != 1 ? "s" : "") en común
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="sol-comunes-none">Sin amigos en común</span>
+                                    }
+                                </span>
+                                <span class="sol-fecha">@s.FechaEnvio.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                            </p>
+                        </div>
+                        <div class="sol-acciones">
+                            <a asp-action="ConfirmarAceptar" asp-route-id="@s.Id" class="btn-sol-aceptar">Aceptar</a>
+                            <a asp-action="ConfirmarRechazar" asp-route-id="@s.Id" class="btn-sol-rechazar">Rechazar</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+
+    <div class="sol-section">
+        <div class="sol-section-header">
+            <h2 class="section-title">📤 Solicitudes enviadas</h2>
+            <a asp-action="Nueva" id="btnNuevaSolicitud" class="btn-primary btn-sm">
+                + Nueva solicitud de amistad
+            </a>
+        </div>
+
+        @if (!enviadas.Any())
+        {
+            <p class="sol-empty">No ha enviado solicitudes de amistad.</p>
+        }
+        else
+        {
+            <div class="sol-list">
+                @foreach (var s in enviadas)
+                {
+                    var foto = string.IsNullOrEmpty(s.ReceptorFoto) ? "/img/default-avatar.png" : s.ReceptorFoto;
+                    var estadoBadgeClass = s.Estado switch
+                    {
+                        EstadoSolicitud.EnEspera => "badge-espera",
+                        EstadoSolicitud.Aceptada => "badge-aceptada",
+                        EstadoSolicitud.Rechazada => "badge-rechazada",
+                        _ => ""
+                    };
+                    var estadoTexto = s.Estado switch
+                    {
+                        EstadoSolicitud.EnEspera => "En espera",
+                        EstadoSolicitud.Aceptada => "Aceptada",
+                        EstadoSolicitud.Rechazada => "Rechazada",
+                        _ => ""
+                    };
+                    <div class="sol-card">
+                        <img src="@foto" alt="Foto de @s.ReceptorNombre" class="sol-avatar" />
+                        <div class="sol-info">
+                            <p class="sol-nombre">@s.ReceptorNombre @s.ReceptorApellidos</p>
+                            <p class="sol-username">@@@s.ReceptorUsername</p>
+                            <p class="sol-meta">
+                                @if (s.AmigosEnComun > 0)
+                                {
+                                    <a asp-action="AmigosEnComun" asp-route-solicitudId="@s.Id" class="sol-comunes-link">
+                                        @s.AmigosEnComun amigo@(s.AmigosEnComun != 1 ? "s" : "") en común
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="sol-comunes-none">Sin amigos en común</span>
+                                }
+                                <span class="sol-fecha">Enviada: @s.FechaEnvio.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                @if (s.FechaRespuesta.HasValue)
+                                {
+                                    <span class="sol-fecha">Respondida: @s.FechaRespuesta.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="sol-acciones">
+                            <span class="sol-badge @estadoBadgeClass">@estadoTexto</span>
+                            @if (s.Estado == EstadoSolicitud.EnEspera)
+                            {
+                                <a asp-action="ConfirmarCancelar" asp-route-id="@s.Id" class="btn-sol-cancelar">
+                                    Cancelar solicitud
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="ConfirmarEliminarHistorial" asp-route-id="@s.Id" class="btn-sol-eliminar">
+                                    Eliminar del historial
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

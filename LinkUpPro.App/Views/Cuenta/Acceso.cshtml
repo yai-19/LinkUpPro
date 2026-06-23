@@ -1,0 +1,691 @@
+@using LinkUpPro.Core.Application.ViewModels.Cuenta
+@model AuthViewModel
+@{
+    ViewData["Title"] = "Acceso";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+
+    .auth-spa-wrapper {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        z-index: 1000;
+        overflow: hidden;
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .auth-spa-container {
+        position: relative;
+        width: 100%; height: 100%;
+        overflow: hidden;
+    }
+
+    
+    .form-container {
+        position: absolute;
+        top: 0; height: 100%;
+        width: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 4vw;
+        overflow-y: auto;
+        transition: all 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        background: var(--auth-form-bg);
+    }
+
+    .sign-in-container { left: 0; z-index: 2; }
+    .sign-up-container { left: 0; z-index: 1; opacity: 0; pointer-events: none; }
+
+    .auth-spa-container.right-panel-active .sign-in-container {
+        transform: translateX(100%); opacity: 0; pointer-events: none;
+    }
+    .auth-spa-container.right-panel-active .sign-up-container {
+        transform: translateX(100%); opacity: 1; z-index: 5; pointer-events: auto;
+    }
+
+    
+    .overlay-container {
+        position: absolute;
+        top: 0; left: 50%;
+        width: 50%; height: 100%;
+        overflow: hidden;
+        transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        z-index: 100;
+    }
+    .auth-spa-container.right-panel-active .overlay-container {
+        transform: translateX(-100%);
+    }
+
+    .overlay {
+        background: var(--auth-overlay-bg);
+        position: relative;
+        left: -100%;
+        height: 100%; width: 200%;
+        transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .auth-spa-container.right-panel-active .overlay {
+        transform: translateX(50%);
+    }
+
+    .overlay-panel {
+        position: absolute;
+        top: 0; height: 100%; width: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 8%;
+        text-align: center;
+        transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .overlay-left  { transform: translateX(-20%); }
+    .overlay-right { right: 0; }
+    .auth-spa-container.right-panel-active .overlay-left  { transform: translateX(0); }
+    .auth-spa-container.right-panel-active .overlay-right { transform: translateX(20%); }
+
+    
+    .overlay-panel h2 {
+        font-size: 2.8rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        color: var(--auth-overlay-text);
+        line-height: 1.15;
+    }
+    .overlay-panel p {
+        font-size: 1.05rem;
+        color: var(--auth-overlay-muted);
+        margin-bottom: 2.5rem;
+        line-height: 1.7;
+        max-width: 320px;
+    }
+    .overlay-panel .ghost-btn {
+        background: transparent;
+        border: 2px solid var(--auth-overlay-text);
+        color: var(--auth-overlay-text);
+        border-radius: 50px;
+        padding: 14px 50px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.3s, color 0.3s, transform 0.15s;
+    }
+    .overlay-panel .ghost-btn:hover {
+        background: var(--auth-overlay-text);
+        color: var(--auth-overlay-bg-solid);
+    }
+    .overlay-panel .ghost-btn:active { transform: scale(0.96); }
+
+    
+    .overlay-brand {
+        position: absolute;
+        bottom: 2.5rem;
+        font-size: 0.85rem;
+        color: var(--auth-overlay-muted);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    
+    .spa-form-inner {
+        width: 100%;
+        max-width: 400px;
+    }
+    .spa-form-inner.wide {
+        max-width: 480px;
+    }
+    .spa-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+    .spa-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--auth-form-text);
+        position: relative;
+        display: inline-block;
+    }
+    .spa-header h1::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%; transform: translateX(-50%);
+        width: 40px; height: 4px;
+        background: var(--primary);
+        border-radius: 4px;
+    }
+    .spa-header .subtitle {
+        display: block;
+        margin-top: 1.2rem;
+        font-size: 0.9rem;
+        color: var(--auth-form-muted);
+    }
+
+    
+    .spa-input-box {
+        position: relative;
+        margin-bottom: 1.6rem;
+    }
+    .spa-input-box input[type="text"],
+    .spa-input-box input[type="email"],
+    .spa-input-box input[type="password"],
+    .spa-input-box input[type="tel"] {
+        width: 100%;
+        height: 48px;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid var(--auth-input-border);
+        outline: none;
+        font-size: 1rem;
+        color: var(--auth-form-text);
+        padding: 0 40px 0 0;
+        transition: border-color 0.3s;
+        font-family: inherit;
+    }
+    .spa-input-box input:focus {
+        border-bottom-color: var(--primary);
+    }
+    .spa-input-box label {
+        position: absolute;
+        top: 50%; left: 0;
+        transform: translateY(-50%);
+        font-size: 0.95rem;
+        color: var(--auth-form-muted);
+        pointer-events: none;
+        transition: 0.35s ease;
+        font-weight: 500;
+    }
+    .spa-input-box input:focus ~ label,
+    .spa-input-box input:not(:placeholder-shown) ~ label {
+        top: -2px;
+        font-size: 0.72rem;
+        color: var(--primary);
+        font-weight: 700;
+        letter-spacing: 0.03em;
+    }
+    .spa-input-box .input-icon {
+        position: absolute;
+        right: 8px; top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.15rem;
+        color: var(--auth-form-muted);
+        pointer-events: none;
+    }
+    
+    .spa-input-box .toggle-pw {
+        position: absolute;
+        right: 4px; top: 50%;
+        transform: translateY(-50%);
+        background: none; border: none;
+        color: var(--auth-form-muted);
+        font-size: 1.25rem;
+        cursor: pointer;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s;
+    }
+    .spa-input-box .toggle-pw:hover { color: var(--primary); }
+
+    
+    .spa-input-box .field-error,
+    .spa-field-error {
+        display: block;
+        color: var(--error);
+        font-size: 0.78rem;
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    
+    .spa-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem;
+    }
+
+    
+    .spa-file-box {
+        margin-bottom: 1.2rem;
+    }
+    .spa-file-box label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--auth-form-muted);
+        margin-bottom: 8px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+    .spa-file-box input[type="file"] {
+        width: 100%;
+        font-size: 0.85rem;
+        color: var(--auth-form-text);
+        padding: 10px 14px;
+        border: 2px dashed var(--auth-input-border);
+        border-radius: 10px;
+        background: var(--auth-file-bg);
+        cursor: pointer;
+        transition: border-color 0.3s;
+    }
+    .spa-file-box input[type="file"]:hover,
+    .spa-file-box input[type="file"]:focus {
+        border-color: var(--primary);
+    }
+
+    
+    .spa-submit {
+        width: 100%;
+        padding: 14px;
+        border-radius: 50px;
+        border: none;
+        background: var(--auth-btn-bg);
+        color: var(--auth-btn-text);
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.15s, box-shadow 0.3s;
+        box-shadow: 0 4px 15px var(--auth-btn-shadow);
+        margin-top: 0.5rem;
+    }
+    .spa-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px var(--auth-btn-shadow);
+    }
+    .spa-submit:active { transform: scale(0.97); }
+
+    
+    .spa-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+    }
+    .spa-options label {
+        display: flex; align-items: center; gap: 6px;
+        color: var(--auth-form-muted);
+        cursor: pointer;
+        font-weight: 500;
+    }
+    .spa-options label input { accent-color: var(--primary); width: 15px; height: 15px; }
+    .spa-options a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+        transition: opacity 0.2s;
+    }
+    .spa-options a:hover { opacity: 0.75; }
+
+    
+    .spa-error-summary {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 10px;
+        color: var(--error);
+        font-size: 0.85rem;
+        padding: 12px 16px;
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+    }
+    .spa-error-summary:empty { display: none; }
+
+    
+    .spa-photo-preview {
+        width: 80px; height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--primary);
+        display: none;
+        margin: 0 auto 10px;
+        box-shadow: 0 4px 15px rgba(99,102,241,0.2);
+    }
+    .spa-photo-preview.visible { display: block; }
+
+    
+    .pw-strength {
+        margin-top: 6px;
+    }
+    .pw-strength-bar {
+        height: 4px;
+        background: var(--auth-input-border);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+    .pw-strength-fill {
+        height: 100%; width: 0;
+        border-radius: 4px;
+        transition: width 0.3s, background 0.3s;
+    }
+    .pw-strength-text {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--auth-form-muted);
+    }
+    .pw-reqs {
+        list-style: none; padding: 0; margin: 4px 0 0;
+        display: flex; flex-wrap: wrap; gap: 4px 12px;
+    }
+    .pw-reqs li {
+        font-size: 0.7rem;
+        color: var(--error);
+        display: flex; align-items: center; gap: 3px;
+        transition: color 0.2s;
+    }
+    .pw-reqs li.met { color: var(--success); }
+    .pw-reqs li i { font-size: 0.8rem; }
+
+    
+    .spa-mobile-link {
+        display: none;
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+        color: var(--auth-form-muted);
+    }
+    .spa-mobile-link a {
+        color: var(--primary);
+        font-weight: 700;
+        text-decoration: none;
+        margin-left: 4px;
+    }
+
+    
+    @@media (max-width: 900px) {
+        .auth-spa-container {
+            display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .form-container {
+            width: 100%; position: relative; padding: 3rem 2rem; height: auto;
+        }
+        .sign-in-container,
+        .sign-up-container {
+            width: 100%; left: 0; opacity: 1; pointer-events: auto;
+            transform: none !important;
+        }
+        .sign-up-container { display: none; }
+        .auth-spa-container.right-panel-active .sign-in-container { display: none; }
+        .auth-spa-container.right-panel-active .sign-up-container { display: flex; }
+        .overlay-container { display: none; }
+        .spa-mobile-link { display: block; }
+    }
+</style>
+
+<div class="auth-spa-wrapper">
+    <div class="auth-spa-container @(Model.ActivePanel == "register" ? "right-panel-active" : "")" id="container">
+        
+        <div class="form-container sign-up-container">
+            <div class="spa-form-inner wide">
+                <div class="spa-header">
+                    <h1>Crear Cuenta</h1>
+                    <span class="subtitle">Completa tus datos para unirte a LinkUpPro</span>
+                </div>
+
+                <form asp-action="Registro" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="spa-error-summary"></div>
+
+                    <div class="spa-row">
+                        <div class="spa-input-box">
+                            <input asp-for="RegistroModel.Nombre" placeholder=" " required />
+                            <label asp-for="RegistroModel.Nombre">Nombre</label>
+                            <i class='bx bx-user input-icon'></i>
+                            <span asp-validation-for="RegistroModel.Nombre" class="field-error"></span>
+                        </div>
+                        <div class="spa-input-box">
+                            <input asp-for="RegistroModel.Apellidos" placeholder=" " required />
+                            <label asp-for="RegistroModel.Apellidos">Apellidos</label>
+                            <i class='bx bx-user input-icon'></i>
+                            <span asp-validation-for="RegistroModel.Apellidos" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="spa-row">
+                        <div class="spa-input-box">
+                            <input asp-for="RegistroModel.NombreUsuario" placeholder=" " required />
+                            <label asp-for="RegistroModel.NombreUsuario">Usuario</label>
+                            <i class='bx bx-at input-icon'></i>
+                            <span asp-validation-for="RegistroModel.NombreUsuario" class="field-error"></span>
+                        </div>
+                        <div class="spa-input-box">
+                            <input asp-for="RegistroModel.Telefono" placeholder=" " required />
+                            <label asp-for="RegistroModel.Telefono">Teléfono</label>
+                            <i class='bx bx-phone input-icon'></i>
+                            <span asp-validation-for="RegistroModel.Telefono" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="spa-input-box">
+                        <input asp-for="RegistroModel.CorreoElectronico" placeholder=" " required />
+                        <label asp-for="RegistroModel.CorreoElectronico">Correo electrónico</label>
+                        <i class='bx bx-envelope input-icon'></i>
+                        <span asp-validation-for="RegistroModel.CorreoElectronico" class="field-error"></span>
+                    </div>
+
+                    <div class="spa-row">
+                        <div class="spa-input-box">
+                            <input asp-for="RegistroModel.Contrasena" type="password" id="regPw" placeholder=" " required />
+                            <label asp-for="RegistroModel.Contrasena">Contraseña</label>
+                            <button type="button" class="toggle-pw" data-target="regPw"><i class='bx bx-hide'></i></button>
+                            <span asp-validation-for="RegistroModel.Contrasena" class="field-error"></span>
+                        </div>
+                        <div class="spa-input-box">
+                            <input asp-for="RegistroModel.ConfirmarContrasena" type="password" id="regPwConfirm" placeholder=" " required />
+                            <label asp-for="RegistroModel.ConfirmarContrasena">Confirmar</label>
+                            <button type="button" class="toggle-pw" data-target="regPwConfirm"><i class='bx bx-hide'></i></button>
+                            <span asp-validation-for="RegistroModel.ConfirmarContrasena" class="field-error"></span>
+                        </div>
+                    </div>
+
+
+                    <div class="pw-strength" id="pwStrength">
+                        <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+                        <ul class="pw-reqs">
+                            <li id="reqLen"><i class='bx bx-x-circle'></i> 8+ caracteres</li>
+                            <li id="reqUpper"><i class='bx bx-x-circle'></i> Mayúscula</li>
+                            <li id="reqLower"><i class='bx bx-x-circle'></i> Minúscula</li>
+                            <li id="reqNum"><i class='bx bx-x-circle'></i> Número</li>
+                            <li id="reqSpec"><i class='bx bx-x-circle'></i> Especial</li>
+                        </ul>
+                    </div>
+
+                    <div class="spa-file-box">
+                        <label for="FotoPerfil">📷 Foto de perfil (obligatoria)</label>
+                        <img id="fotoPreview" class="spa-photo-preview" alt="Preview" />
+                        <input name="FotoPerfil" id="FotoPerfil" type="file" accept="image/*" required />
+                        <span class="spa-field-error">@Html.ValidationMessage("FotoPerfil")</span>
+                    </div>
+
+                    <button type="submit" class="spa-submit">Crear mi cuenta</button>
+
+                    <div class="spa-mobile-link">
+                        ¿Ya tienes cuenta?<a href="javascript:void(0)" id="mobileSignIn">Inicia sesión</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="form-container sign-in-container">
+            <div class="spa-form-inner">
+                <div class="spa-header">
+                    <h1>Bienvenido</h1>
+                    <span class="subtitle">Inicia sesión en tu cuenta</span>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="spa-error-summary"></div>
+
+                    <div class="spa-input-box">
+                        <input asp-for="LoginModel.NombreUsuario" placeholder=" " required />
+                        <label asp-for="LoginModel.NombreUsuario">Nombre de usuario</label>
+                        <i class='bx bx-user input-icon'></i>
+                        <span asp-validation-for="LoginModel.NombreUsuario" class="field-error"></span>
+                    </div>
+
+                    <div class="spa-input-box">
+                        <input asp-for="LoginModel.Contrasena" type="password" id="loginPw" placeholder=" " required />
+                        <label asp-for="LoginModel.Contrasena">Contraseña</label>
+                        <button type="button" class="toggle-pw" data-target="loginPw"><i class='bx bx-hide'></i></button>
+                        <span asp-validation-for="LoginModel.Contrasena" class="field-error"></span>
+                    </div>
+
+                    <div class="spa-options">
+                        <label>
+                            <input asp-for="LoginModel.MantenerSesionIniciada" type="checkbox" />
+                            Recordarme
+                        </label>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+                            <a asp-action="OlvideContrasena">¿Olvidaste tu contraseña?</a>
+                            <a asp-action="ReenviarConfirmacion" style="font-size: 0.75rem; color: var(--text-muted);">¿No recibiste el correo?</a>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="spa-submit">Iniciar Sesión</button>
+
+                    <div class="spa-mobile-link">
+                        ¿No tienes cuenta?<a href="javascript:void(0)" id="mobileSignUp">Regístrate</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="overlay-container">
+            <div class="overlay">
+
+                <div class="overlay-panel overlay-left">
+                    <h2>¡Bienvenido<br/>de vuelta!</h2>
+                    <p>Ya tienes cuenta, inicia sesión para seguir conectado con tus amigos.</p>
+                    <button type="button" class="ghost-btn" id="signIn">Sign In</button>
+                    <span class="overlay-brand">🔗 LinkUpPro</span>
+                </div>
+
+                <div class="overlay-panel overlay-right">
+                    <h2>¡Hola,<br/>amigo!</h2>
+                    <p>¿Aún no tienes cuenta? Regístrate y comienza a conectar con nuevas personas.</p>
+                    <button type="button" class="ghost-btn" id="signUp">Sign Up</button>
+                    <span class="overlay-brand">🔗 LinkUpPro</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        
+        const signUpBtn = document.getElementById('signUp');
+        const signInBtn = document.getElementById('signIn');
+        const container = document.getElementById('container');
+        const mobileUp = document.getElementById('mobileSignUp');
+        const mobileIn = document.getElementById('mobileSignIn');
+
+        function goToRegister() {
+            container.classList.add('right-panel-active');
+            window.history.pushState(null, '', '/Cuenta/Registro');
+        }
+        function goToLogin() {
+            container.classList.remove('right-panel-active');
+            window.history.pushState(null, '', '/Cuenta/Login');
+        }
+
+        if (signUpBtn) signUpBtn.addEventListener('click', goToRegister);
+        if (signInBtn) signInBtn.addEventListener('click', goToLogin);
+        if (mobileUp) mobileUp.addEventListener('click', goToRegister);
+        if (mobileIn) mobileIn.addEventListener('click', goToLogin);
+
+        // If URL is /Registro, ensure register panel is active
+        if (window.location.pathname.toLowerCase().includes('registro') &&
+            !container.classList.contains('right-panel-active')) {
+            container.classList.add('right-panel-active');
+        }
+
+        
+        document.querySelectorAll('.toggle-pw').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = document.getElementById(btn.dataset.target);
+                if (!target) return;
+                const icon = btn.querySelector('i');
+                if (target.type === 'password') {
+                    target.type = 'text';
+                    icon.className = 'bx bx-show';
+                } else {
+                    target.type = 'password';
+                    icon.className = 'bx bx-hide';
+                }
+            });
+        });
+
+        
+        const fotoInput = document.getElementById('FotoPerfil');
+        const fotoPreview = document.getElementById('fotoPreview');
+        if (fotoInput && fotoPreview) {
+            fotoInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        fotoPreview.src = ev.target.result;
+                        fotoPreview.classList.add('visible');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    fotoPreview.classList.remove('visible');
+                }
+            });
+        }
+
+        
+        const regPw = document.getElementById('regPw');
+        const pwFill = document.getElementById('pwFill');
+        const reqs = {
+            reqLen:   v => v.length >= 8,
+            reqUpper: v => /[A-Z]/.test(v),
+            reqLower: v => /[a-z]/.test(v),
+            reqNum:   v => /[0-9]/.test(v),
+            reqSpec:  v => /[^A-Za-z0-9]/.test(v)
+        };
+        if (regPw) {
+            regPw.addEventListener('input', () => {
+                const val = regPw.value;
+                let met = 0;
+                for (const [id, fn] of Object.entries(reqs)) {
+                    const el = document.getElementById(id);
+                    const ok = fn(val);
+                    if (ok) { met++; el.classList.add('met'); el.querySelector('i').className = 'bx bx-check-circle'; }
+                    else    { el.classList.remove('met'); el.querySelector('i').className = 'bx bx-x-circle'; }
+                }
+                const pct = (met / 5) * 100;
+                pwFill.style.width = pct + '%';
+                const colors = ['#ef4444','#f97316','#eab308','#84cc16','#22c55e'];
+                pwFill.style.background = colors[met - 1] || '#ef4444';
+            });
+        }
+
+        // ── Phone auto-format (809-123-4567) ──────────────────────
+        const phoneInput = document.querySelector('[name="RegistroModel.Telefono"]');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', (e) => {
+                let val = e.target.value.replace(/\D/g, ''); // solo dígitos
+                if (val.length > 10) val = val.slice(0, 10);
+                if (val.length >= 7) {
+                    val = val.slice(0,3) + '-' + val.slice(3,6) + '-' + val.slice(6);
+                } else if (val.length >= 4) {
+                    val = val.slice(0,3) + '-' + val.slice(3);
+                }
+                e.target.value = val;
+            });
+        }
+    </script>
+}

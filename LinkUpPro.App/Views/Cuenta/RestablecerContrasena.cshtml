@@ -1,0 +1,92 @@
+@model LinkUpPro.Core.Application.ViewModels.Cuenta.RestablecerContrasenaViewModel
+@{
+    ViewData["Title"] = "Nueva contraseña";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">🔒</div>
+            <h1 class="auth-title">Nueva contraseña</h1>
+            <p class="auth-subtitle">Elige una contraseña segura para tu cuenta</p>
+        </div>
+
+        <form asp-action="RestablecerContrasena" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+
+            <input type="hidden" asp-for="UsuarioId" />
+            <input type="hidden" asp-for="Token" />
+
+            <div asp-validation-summary="ModelOnly" class="alert-error"></div>
+
+            <div class="form-group">
+                <label asp-for="NuevaContrasena" class="form-label">Nueva contraseña</label>
+                <div class="password-wrapper">
+                    <input asp-for="NuevaContrasena" id="txtNueva" class="form-input"
+                           type="password" placeholder="Mínimo 8 caracteres"
+                           autocomplete="new-password" oninput="evaluarFortaleza(this.value)" />
+                    <button type="button" class="toggle-password" onclick="alternarContrasena('txtNueva', 'ico1')" tabindex="-1">
+                        <span id="ico1">👁</span>
+                    </button>
+                </div>
+                <span asp-validation-for="NuevaContrasena" class="field-error"></span>
+
+
+                <div class="strength-bar" id="strengthBar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <span class="strength-label" id="strengthLabel"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ConfirmarContrasena" class="form-label">Confirmar contraseña</label>
+                <div class="password-wrapper">
+                    <input asp-for="ConfirmarContrasena" id="txtConfirmar" class="form-input"
+                           type="password" placeholder="Repite la contraseña" autocomplete="new-password" />
+                    <button type="button" class="toggle-password" onclick="alternarContrasena('txtConfirmar', 'ico2')" tabindex="-1">
+                        <span id="ico2">👁</span>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmarContrasena" class="field-error"></span>
+            </div>
+
+            <button type="submit" id="btnRestablecer" class="btn-primary">Restablecer contraseña</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        function alternarContrasena(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+            icon.textContent = input.type === 'password' ? '👁' : '🙈';
+        }
+
+        function evaluarFortaleza(valor) {
+            const criterios = [
+                valor.length >= 8,
+                /[A-Z]/.test(valor),
+                /[a-z]/.test(valor),
+                /[0-9]/.test(valor),
+                /[^A-Za-z0-9]/.test(valor)
+            ];
+            const cumplidos = criterios.filter(Boolean).length;
+            const fill = document.getElementById('strengthFill');
+            const label = document.getElementById('strengthLabel');
+            if (cumplidos <= 2) {
+                fill.style.width = '33%'; fill.style.background = '#ef4444';
+                label.textContent = 'Débil'; label.style.color = '#ef4444';
+            } else if (cumplidos <= 4) {
+                fill.style.width = '66%'; fill.style.background = '#f59e0b';
+                label.textContent = 'Media'; label.style.color = '#f59e0b';
+            } else {
+                fill.style.width = '100%'; fill.style.background = '#22c55e';
+                label.textContent = 'Fuerte'; label.style.color = '#22c55e';
+            }
+        }
+    </script>
+}

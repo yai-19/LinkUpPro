@@ -1,0 +1,34 @@
+@using LinkUpPro.Core.Application.Interfaces
+@model ConfirmacionSolicitudDto
+@{
+    ViewData["Title"] = "Eliminar del historial";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var foto = string.IsNullOrEmpty(Model.OtroUsuarioFoto) ? "/img/default-avatar.png" : Model.OtroUsuarioFoto;
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="confirm-icon">🗑️</div>
+        <h2 class="auth-title">Eliminar del historial</h2>
+
+        <div class="confirm-user-card">
+            <img src="@foto" alt="Foto de @Model.OtroUsuarioNombre" class="perfil-avatar" />
+            <div>
+                <p class="sol-nombre">@Model.OtroUsuarioNombre @Model.OtroUsuarioApellidos</p>
+                <p class="sol-username">@@@Model.OtroUsuarioUsername</p>
+            </div>
+        </div>
+
+        <!-- Doc pág. 47 línea 3670 — mensaje exacto -->
+        <p class="confirm-msg">¿Está seguro que desea eliminar esta solicitud de su historial?</p>
+        <p class="info-hint">Esta acción solo ocultará la solicitud. No eliminará la amistad ni modificará el estado de la solicitud.</p>
+
+        <form asp-action="ConfirmarEliminarHistorial" asp-route-id="@Model.Id" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+            <div class="form-actions">
+                <a asp-action="Index" id="btnCancelarEliminar" class="btn-secondary">Cancelar</a>
+                <button type="submit" id="btnConfirmarEliminar" class="btn-primary btn-danger">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>

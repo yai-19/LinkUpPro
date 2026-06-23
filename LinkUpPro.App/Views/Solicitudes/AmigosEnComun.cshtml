@@ -1,0 +1,39 @@
+@using LinkUpPro.Core.Application.Interfaces
+@{
+    ViewData["Title"] = "Amigos en común";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var amigos = ViewBag.Amigos as List<AmigoEnComunDto> ?? new();
+}
+
+<div class="sol-wrapper">
+    <div class="sol-page-header">
+        <h1 class="sol-title">Amigos en común</h1>
+    </div>
+
+    <div class="sol-section">
+        @if (!amigos.Any())
+        {
+            <p class="sol-empty">No tienen amigos en común.</p>
+        }
+        else
+        {
+            <div class="sol-list">
+                @foreach (var a in amigos)
+                {
+                    var foto = string.IsNullOrEmpty(a.Foto) ? "/img/default-avatar.png" : a.Foto;
+                    <div class="sol-card">
+                        <img src="@foto" alt="@a.Nombre" class="sol-avatar" />
+                        <div class="sol-info">
+                            <p class="sol-nombre">@a.Nombre @a.Apellidos</p>
+                            <p class="sol-username">@@@a.Username</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div style="margin-top:1.5rem;">
+            <a asp-action="Index" class="btn-secondary">← Volver</a>
+        </div>
+    </div>
+</div>

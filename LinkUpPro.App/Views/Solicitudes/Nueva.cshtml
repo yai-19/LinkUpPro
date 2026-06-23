@@ -1,0 +1,85 @@
+@using LinkUpPro.Core.Application.Interfaces
+@{
+    ViewData["Title"] = "Nueva solicitud de amistad";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var usuarios = ViewBag.Usuarios as List<UsuarioDisponibleDto> ?? new();
+    var buscar = ViewBag.Buscar as string;
+}
+
+<div class="sol-wrapper">
+    <div class="sol-page-header">
+        <h1 class="sol-title">Nueva solicitud de amistad</h1>
+    </div>
+
+
+    <div class="sol-section">
+        <form asp-action="Nueva" method="get" class="sol-search-form">
+            <div class="sol-search-row">
+                <input type="text" name="buscar" value="@buscar" id="txtBuscarUsuario"
+                       class="form-input" placeholder="Buscar por nombre de usuario..." />
+                <button type="submit" id="btnBuscar" class="btn-primary btn-sm">Buscar</button>
+                <a asp-action="Nueva" asp-route-limpiar="1" id="btnLimpiar" class="btn-secondary btn-sm">
+                    Limpiar búsqueda
+                </a>
+            </div>
+        </form>
+    </div>
+
+
+    <form asp-action="Nueva" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="buscar" value="@buscar" />
+
+        <div class="sol-section">
+            <div asp-validation-summary="ModelOnly" class="alert-error" style="margin-bottom:1rem;"></div>
+
+            @if (!usuarios.Any())
+            {
+                <p class="sol-empty">
+                    @(string.IsNullOrEmpty(buscar)
+                        ? "No existen usuarios disponibles para enviar una solicitud de amistad."
+                        : "No se encontraron usuarios disponibles con el nombre ingresado.")
+                </p>
+            }
+            else
+            {
+                <p class="sol-hint">Selecciona un usuario para enviarle una solicitud de amistad.</p>
+                <div class="sol-list">
+                    @foreach (var u in usuarios)
+                    {
+                        var foto = string.IsNullOrEmpty(u.Foto) ? "/img/default-avatar.png" : u.Foto;
+                        <label class="sol-card sol-card-selectable">
+                            <input type="radio" name="receptorId" value="@u.Id" class="sol-radio" />
+                            <img src="@foto" alt="@u.Nombre" class="sol-avatar" />
+                            <div class="sol-info">
+                                <p class="sol-nombre">@u.Nombre @u.Apellidos</p>
+                                <p class="sol-username">@@@u.Username</p>
+                                <p class="sol-meta">
+                                    @if (u.AmigosEnComun > 0)
+                                    {
+                                        <span class="sol-comunes-link">
+                                            @u.AmigosEnComun amigo@(u.AmigosEnComun != 1 ? "s" : "") en común
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="sol-comunes-none">Sin amigos en común</span>
+                                    }
+                                </p>
+                            </div>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+
+
+        <div class="form-actions" style="margin-top:1rem;">
+            <a asp-action="Index" id="btnVolverSolicitudes" class="btn-secondary">← Volver atrás</a>
+            @if (usuarios.Any())
+            {
+                <button type="submit" id="btnEnviarSolicitud" class="btn-primary">Enviar solicitud</button>
+            }
+        </div>
+    </form>
+</div>

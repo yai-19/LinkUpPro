@@ -12,7 +12,7 @@ namespace LinkUpPro.Core.Domain.Entities
 
         //fk
         public required string UsuarioUnoId { get; set; }
-        //public Usuario UsuarioUno { get; set; }
+        // public Usuario UsuarioUno { get; set; }
 
         public required string UsuarioDosId { get; set; }
         //public Usuario UsuarioDos { get; set; }

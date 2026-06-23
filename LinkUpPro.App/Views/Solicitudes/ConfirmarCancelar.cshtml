@@ -1,0 +1,36 @@
+@using LinkUpPro.Core.Application.Interfaces
+@model ConfirmacionSolicitudDto
+@{
+    ViewData["Title"] = "Cancelar solicitud de amistad";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var foto = string.IsNullOrEmpty(Model.OtroUsuarioFoto) ? "/img/default-avatar.png" : Model.OtroUsuarioFoto;
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="confirm-icon">↩️</div>
+        <h2 class="auth-title">Cancelar solicitud</h2>
+
+        <div class="confirm-user-card">
+            <img src="@foto" alt="Foto de @Model.OtroUsuarioNombre" class="perfil-avatar" />
+            <div>
+                <p class="sol-nombre">@Model.OtroUsuarioNombre @Model.OtroUsuarioApellidos</p>
+                <p class="sol-username">@@@Model.OtroUsuarioUsername</p>
+            </div>
+        </div>
+
+        <!-- Doc pág. 47 línea 3603 — mensaje exacto -->
+        <p class="confirm-msg">
+            ¿Está seguro que desea cancelar la solicitud de amistad enviada a
+            <strong>@Model.OtroUsuarioUsername</strong>?
+        </p>
+
+        <form asp-action="ConfirmarCancelar" asp-route-id="@Model.Id" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+            <div class="form-actions">
+                <a asp-action="Index" id="btnVolverCancelar" class="btn-secondary">Volver atrás</a>
+                <button type="submit" id="btnConfirmarCancelar" class="btn-primary btn-danger">Cancelar solicitud</button>
+            </div>
+        </form>
+    </div>
+</div>

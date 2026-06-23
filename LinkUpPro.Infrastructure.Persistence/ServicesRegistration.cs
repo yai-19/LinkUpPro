@@ -2,40 +2,30 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
+using LinkUpPro.Core.Application.Interfaces;
+using LinkUpPro.Infrastructure.Identity.Entities;
+using LinkUpPro.Infrastructure.Persistence.Services;
+using Microsoft.AspNetCore.Identity;
 
 namespace LinkUpPro.Infrastructure.Persistence
 {
     public static class ServicesRegistration
     {
-        //Extension method - Decorator pattern
-        public static void AddPersistenceLayerIoc(this IServiceCollection services, IConfiguration config)
+        public static void AddPersistenceInfrastructure(this IServiceCollection services, IConfiguration config)
         {
-            #region Contexts
             if (config.GetValue<bool>("UseInMemoryDatabase"))
             {
-                services.AddDbContext<LinkUpProDbContext>(opt =>
-                                              opt.UseInMemoryDatabase("LinkUpProDbContext"));
+                services.AddDbContext<ApplicationDbContext>(opt =>
+                    opt.UseInMemoryDatabase("LinkUpProSocial"));
             }
             else
             {
-                var connectionString = config.GetConnectionString("DefaultConnection");
-                services.AddDbContext<LinkUpProDbContext>(
-                  (serviceProvider, opt) =>
-                  {
-                      opt.EnableSensitiveDataLogging();
-                      opt.UseSqlServer(connectionString,
-                      m => m.MigrationsAssembly(typeof(LinkUpProDbContext).Assembly.FullName));
-                  },
-                    contextLifetime: ServiceLifetime.Scoped,
-                    optionsLifetime: ServiceLifetime.Scoped
-                 );
-            #endregion
-
-
-            #region Repositories IOC
-            #endregion
-
+                services.AddDbContext<ApplicationDbContext>(opt =>
+                    opt.UseSqlServer(config.GetConnectionString("DefaultConnection"),
+                    m => m.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
             }
+
+            services.AddScoped<ISolicitudAmistadService, SolicitudAmistadService>();
         }
     }
 }
