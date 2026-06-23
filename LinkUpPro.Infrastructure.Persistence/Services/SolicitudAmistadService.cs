@@ -1,11 +1,11 @@
 using LinkUpPro.Core.Application.Dtos.SolicitudAmistad;
-using LinkUpPro.Core.Domain.Common.Enums;
 using LinkUpPro.Core.Application.Interfaces;
 using LinkUpPro.Core.Domain.Entities;
 using LinkUpPro.Infrastructure.Identity.Entities;
 using LinkUpPro.Infrastructure.Persistence.Contexts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using LinkUpPro.Core.Domain.Common.Enums.Social;
 
 namespace LinkUpPro.Infrastructure.Persistence.Services
 {
@@ -29,7 +29,7 @@ namespace LinkUpPro.Infrastructure.Persistence.Services
         {
             var (a, b) = OrdenarPareja(idA, idB);
             return await _db.Amistades.AnyAsync(x =>
-                x.UsuarioUnoId == a && x.UsuarioDosId == b && x.Estado == LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa);
+                x.UsuarioUnoId == a && x.UsuarioDosId == b && x.Estado == EstadoAmistad.Activa);
         }
 
 
@@ -46,13 +46,13 @@ namespace LinkUpPro.Infrastructure.Persistence.Services
         {
             // Amigos de A (activos)
             var amigosA = await _db.Amistades
-                .Where(a => a.Estado == LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa && (a.UsuarioUnoId == idA || a.UsuarioDosId == idA))
+                .Where(a => a.Estado == EstadoAmistad.Activa && (a.UsuarioUnoId == idA || a.UsuarioDosId == idA))
                 .Select(a => a.UsuarioUnoId == idA ? a.UsuarioDosId : a.UsuarioUnoId)
                 .ToListAsync();
 
             // Amigos de B (activos)
             var amigosB = await _db.Amistades
-                .Where(a => a.Estado == LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa && (a.UsuarioUnoId == idB || a.UsuarioDosId == idB))
+                .Where(a => a.Estado == EstadoAmistad.Activa && (a.UsuarioUnoId == idB || a.UsuarioDosId == idB))
                 .Select(a => a.UsuarioUnoId == idB ? a.UsuarioDosId : a.UsuarioUnoId)
                 .ToListAsync();
 
@@ -176,7 +176,7 @@ namespace LinkUpPro.Infrastructure.Persistence.Services
 
             // Amigos actuales del usuario
             var amigosIds = await _db.Amistades
-                .Where(a => a.Estado == LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa && (a.UsuarioUnoId == usuarioId || a.UsuarioDosId == usuarioId))
+                .Where(a => a.Estado == EstadoAmistad.Activa && (a.UsuarioUnoId == usuarioId || a.UsuarioDosId == usuarioId))
                 .Select(a => a.UsuarioUnoId == usuarioId ? a.UsuarioDosId : a.UsuarioUnoId)
                 .ToListAsync();
 
@@ -220,12 +220,12 @@ namespace LinkUpPro.Infrastructure.Persistence.Services
             string otroId = solicitud.EmisorId == usuarioId ? solicitud.ReceptorId : solicitud.EmisorId;
 
             var amigosA = await _db.Amistades
-                .Where(a => a.Estado == LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa && (a.UsuarioUnoId == usuarioId || a.UsuarioDosId == usuarioId))
+                .Where(a => a.Estado == EstadoAmistad.Activa && (a.UsuarioUnoId == usuarioId || a.UsuarioDosId == usuarioId))
                 .Select(a => a.UsuarioUnoId == usuarioId ? a.UsuarioDosId : a.UsuarioUnoId)
                 .ToListAsync();
 
             var amigosB = await _db.Amistades
-                .Where(a => a.Estado == LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa && (a.UsuarioUnoId == otroId || a.UsuarioDosId == otroId))
+                .Where(a => a.Estado == EstadoAmistad.Activa && (a.UsuarioUnoId == otroId || a.UsuarioDosId == otroId))
                 .Select(a => a.UsuarioUnoId == otroId ? a.UsuarioDosId : a.UsuarioUnoId)
                 .ToListAsync();
 
@@ -361,14 +361,14 @@ namespace LinkUpPro.Infrastructure.Persistence.Services
                     {
                         UsuarioUnoId = a,
                         UsuarioDosId = b,
-                        Estado = LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa,
+                        Estado = EstadoAmistad.Activa,
                         FechaCreacion = DateTime.UtcNow
                     });
                 }
-                else if (amistadExistente.Estado != LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa)
+                else if (amistadExistente.Estado != EstadoAmistad.Activa)
                 {
                     // Reactivar amistad anterior eliminada
-                    amistadExistente.Estado = LinkUpPro.Core.Domain.Common.Enums.EstadoAmistad.Activa;
+                    amistadExistente.Estado = EstadoAmistad.Activa;
                     amistadExistente.FechaEliminacion = null;
                 }
 

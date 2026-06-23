@@ -1,4 +1,5 @@
 ﻿using LinkUpPro.Core.Domain.Entities;
+using LinkUpPro.Core.Domain.Entities.Social;
 using Microsoft.EntityFrameworkCore;
 
 namespace LinkUpPro.Infrastructure.Persistence.Contexts

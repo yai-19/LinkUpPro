@@ -1,5 +1,5 @@
 using System;
-using LinkUpPro.Core.Domain.Common.Enums;
+using LinkUpPro.Core.Domain.Common.Enums.Social;
 
 namespace LinkUpPro.Core.Domain.Entities
 {
