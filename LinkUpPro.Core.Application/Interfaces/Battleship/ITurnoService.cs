@@ -1,12 +1,20 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using LinkUpPro.Core.Domain.Entities.Battleship;
 
 namespace LinkUpPro.Core.Application.Interfaces.Battleship
 {
-    internal class ITurnoService
+    public interface ITurnoService
     {
+        int NumeroOponente(int numeroJugador);
+
+        void ValidarTurno(Partida partida, int numeroJugador);
+
+        void IniciarFaseDeAtaque(Partida partida);
+
+        void CambiarTurno(Partida partida);
+
+        bool DebeFinalizarPorAbandono(Partida partida, DateTime ahoraUtc);
+
+        void FinalizarPorAbandono(Partida partida, DateTime ahoraUtc);
     }
 }
