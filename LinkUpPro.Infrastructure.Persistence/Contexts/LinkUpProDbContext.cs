@@ -13,10 +13,7 @@ namespace LinkUpPro.Infrastructure.Persistence.Contexts
         public DbSet<Amistad> Amistades { get; set; }
         public DbSet<Notificacion> Notificaciones { get; set; }
         public DbSet<Respuesta> Respuestas { get; set; }
-
-
-
-
+        public DbSet<SolicitudAmistad> SolicitudesAmistad { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

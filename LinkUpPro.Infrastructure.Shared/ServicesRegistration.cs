@@ -9,7 +9,7 @@ namespace LinkUpPro.Infrastructure.Shared
 {
     public static class ServicesRegistration
     {
-        public static void AddSharedInfrastructure(this IServiceCollection services, IConfiguration config)
+        public static void AddSharedLayerIoc(this IServiceCollection services, IConfiguration config)
         {
             services.Configure<EmailSettings>(config.GetSection("EmailSettings"));
             services.AddScoped<IEmailService, EmailService>();

@@ -5,14 +5,7 @@ using LinkUpPro.Infrastructure.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews()
-    .AddRazorRuntimeCompilation();
-
-// Capas de infraestructura
-builder.Services.AddIdentityInfrastructure(builder.Configuration);
-builder.Services.AddPersistenceInfrastructure(builder.Configuration);
-builder.Services.AddSharedInfrastructure(builder.Configuration);
-
+builder.Services.AddControllersWithViews();
 
 builder.Services.AddSession(opt =>
 {
@@ -20,7 +13,10 @@ builder.Services.AddSession(opt =>
     opt.Cookie.HttpOnly = true;
 });
 
+builder.Services.AddPersistenceLayerIoc(builder.Configuration);
 builder.Services.AddApplicationLayerIoc();
+builder.Services.AddIdentityLayerIocForWebApp(builder.Configuration);
+builder.Services.AddSharedLayerIoc(builder.Configuration);
 builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
 

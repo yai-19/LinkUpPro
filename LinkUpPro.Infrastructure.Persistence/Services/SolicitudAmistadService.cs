@@ -11,10 +11,10 @@ namespace LinkUpPro.Infrastructure.Persistence.Services
 {
     public class SolicitudAmistadService : ISolicitudAmistadService
     {
-        private readonly ApplicationDbContext _db;
+        private readonly LinkUpProDbContext _db;
         private readonly UserManager<AppUser> _userManager;
 
-        public SolicitudAmistadService(ApplicationDbContext db, UserManager<AppUser> userManager)
+        public SolicitudAmistadService(LinkUpProDbContext db, UserManager<AppUser> userManager)
         {
             _db = db;
             _userManager = userManager;

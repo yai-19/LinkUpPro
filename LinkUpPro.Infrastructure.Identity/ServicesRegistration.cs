@@ -11,7 +11,7 @@ namespace LinkUpPro.Infrastructure.Identity
 {
     public static class ServiceRegistration
     {
-        public static void AddIdentityInfrastructure(this IServiceCollection services, IConfiguration config)
+        public static void AddIdentityLayerIocForWebApp(this IServiceCollection services, IConfiguration config)
         {
             #region DbContext
             if (config.GetValue<bool>("UseInMemoryDatabase"))

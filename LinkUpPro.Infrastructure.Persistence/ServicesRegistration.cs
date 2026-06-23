@@ -11,21 +11,33 @@ namespace LinkUpPro.Infrastructure.Persistence
 {
     public static class ServicesRegistration
     {
-        public static void AddPersistenceInfrastructure(this IServiceCollection services, IConfiguration config)
+        public static void AddPersistenceLayerIoc(this IServiceCollection services, IConfiguration config)
         {
+            #region contexts
             if (config.GetValue<bool>("UseInMemoryDatabase"))
             {
-                services.AddDbContext<ApplicationDbContext>(opt =>
-                    opt.UseInMemoryDatabase("LinkUpProSocial"));
+                services.AddDbContext<LinkUpProDbContext>(opt =>
+                                              opt.UseInMemoryDatabase("LinkUpProDb"));
             }
             else
             {
-                services.AddDbContext<ApplicationDbContext>(opt =>
-                    opt.UseSqlServer(config.GetConnectionString("DefaultConnection"),
-                    m => m.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
-            }
+                var connectionString = config.GetConnectionString("DefaultConnection");
+                services.AddDbContext<LinkUpProDbContext>(
+                  (serviceProvider, opt) =>
+                  {
+                      opt.EnableSensitiveDataLogging();
+                      opt.UseSqlServer(connectionString,
+                      m => m.MigrationsAssembly(typeof(LinkUpProDbContext).Assembly.FullName));
+                  },
+                    contextLifetime: ServiceLifetime.Scoped,
+                    optionsLifetime: ServiceLifetime.Scoped
+                 );
+            #endregion
 
-            services.AddScoped<ISolicitudAmistadService, SolicitudAmistadService>();
+                #region Repositories IOC
+                services.AddScoped<ISolicitudAmistadService, SolicitudAmistadService>();
+                #endregion
+            }
         }
     }
 }
