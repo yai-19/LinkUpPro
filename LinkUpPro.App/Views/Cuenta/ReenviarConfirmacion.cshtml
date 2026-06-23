@@ -1,0 +1,33 @@
+@model LinkUpPro.Core.Application.ViewModels.Cuenta.ReenviarConfirmacionViewModel
+@{
+    ViewData["Title"] = "Reenviar correo de activación";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">📨</div>
+            <h1 class="auth-title">Reenviar activación</h1>
+            <p class="auth-subtitle">Ingresa tu nombre de usuario para recibir un nuevo enlace</p>
+        </div>
+
+        @if (ViewBag.Mensaje != null)
+        {
+            <div class="info-message">@ViewBag.Mensaje</div>
+        }
+
+        <form asp-action="ReenviarConfirmacion" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label asp-for="NombreUsuario" class="form-label">Nombre de usuario</label>
+                <input asp-for="NombreUsuario" id="txtNombreUsuario" class="form-input" placeholder="Tu nombre de usuario" />
+                <span asp-validation-for="NombreUsuario" class="field-error"></span>
+            </div>
+            <div class="form-actions">
+                <a asp-action="Login" id="btnVolver" class="btn-secondary">Volver atrás</a>
+                <button type="submit" id="btnReenviar" class="btn-primary">Reenviar enlace</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

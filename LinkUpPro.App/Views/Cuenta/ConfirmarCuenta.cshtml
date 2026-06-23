@@ -1,0 +1,28 @@
+@model LinkUpPro.Core.Application.Dtos.Cuenta.ConfirmarCuentaResponse
+@{
+    ViewData["Title"] = "Activación de cuenta";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        @if (Model?.Exitoso == true)
+        {
+            <div class="auth-header">
+                <div class="auth-logo">✅</div>
+                <h1 class="auth-title">Cuenta activada</h1>
+            </div>
+            <div class="alert-success">@Model.Mensaje</div>
+        }
+        else
+        {
+            <div class="auth-header">
+                <div class="auth-logo">❌</div>
+                <h1 class="auth-title">Enlace inválido</h1>
+            </div>
+            <div class="alert-error">@(Model?.Mensaje ?? "El enlace de activación no es válido o ya fue utilizado.")</div>
+        }
+        <div class="form-actions" style="margin-top:1.5rem;">
+            <a asp-action="Login" id="lnkVolverLogin" class="btn-primary">Ir al inicio de sesión</a>
+        </div>
+    </div>
+</div>

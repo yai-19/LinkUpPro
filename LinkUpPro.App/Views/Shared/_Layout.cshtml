@@ -1,50 +1,459 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using Microsoft.AspNetCore.Identity
+@using LinkUpPro.Core.Application.Interfaces
+@inject ISolicitudAmistadService SolicitudService
+@{
+    Layout = null;
+    int pendientesCount = 0;
+    string userPhoto = "/img/default-avatar.png";
+    string userFirstName = "";
+    string userLastName = "";
+    string userName = "";
+    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    if (isAuthenticated)
+    {
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
+        if (!string.IsNullOrEmpty(userId))
+            pendientesCount = await SolicitudService.ContarPendientesRecibidosAsync(userId);
+
+        userPhoto = User.FindFirst("FotoPerfilURL")?.Value ?? "/img/default-avatar.png";
+        userFirstName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? "";
+        userLastName = User.FindFirst("Apellidos")?.Value ?? "";
+        userName = User.Identity?.Name ?? "";
+    }
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - LinkUpPro.App</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] — LinkUpPro</title>
+    <meta name="description" content="LinkUpPro — La red social que conecta personas." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/LinkUpPro.App.styles.css" asp-append-version="true" />
+    <script>
+        // Aplicar el tema lo antes posible para evitar parpadeos
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+    <style>
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--surface-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+            overflow-x: hidden;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        
+        .sidebar-profile {
+            padding: 1.75rem 1.25rem 1.25rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+            margin-bottom: 0.75rem;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-color 0.3s ease,
+                        box-shadow 0.3s ease;
+        }
+
+        .sidebar-avatar:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .sidebar-fullname {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.3;
+            margin-bottom: 0.15rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-username {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 0.75rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s ease,
+                        background 0.2s ease,
+                        padding-left 0.2s ease;
+            position: relative;
+            border-radius: 0;
+        }
+
+        .sidebar-link i {
+            font-size: 1.3rem;
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-link:hover {
+            color: var(--text);
+            background: rgba(99, 102, 241, 0.06);
+            padding-left: 1.75rem;
+        }
+
+        .sidebar-link:hover i {
+            transform: scale(1.1);
+        }
+
+        .sidebar-link.active {
+            color: var(--primary);
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .sidebar-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.4rem;
+            bottom: 0.4rem;
+            width: 3px;
+            background: var(--primary);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .sidebar-link .sidebar-badge {
+            background: var(--error);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 10px;
+            margin-left: auto;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1.2;
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        .sidebar-link--logout {
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .sidebar-link--logout:hover {
+            color: var(--error);
+            background: rgba(239, 68, 68, 0.06);
+        }
+
+        
+        .sidebar-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            width: 100%;
+            padding: 0.6rem 0;
+            background: rgba(99, 102, 241, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.25s ease,
+                        background 0.25s ease,
+                        border-color 0.25s ease;
+        }
+
+        .sidebar-theme-toggle i {
+            font-size: 1.15rem;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .sidebar-theme-toggle:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .sidebar-theme-toggle:hover i {
+            transform: rotate(25deg) scale(1.15);
+        }
+
+        
+        .main-content {
+            min-height: 100vh;
+        }
+
+        .main-content--with-sidebar {
+            margin-left: 260px;
+        }
+
+        
+        @@keyframes badgePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        
+        @@media (max-width: 768px) {
+            .sidebar {
+                width: 220px;
+                transform: translateX(-100%);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 4px 0 30px rgba(0, 0, 0, 0.3);
+            }
+
+            .main-content--with-sidebar {
+                margin-left: 0;
+            }
+
+            .mobile-header {
+                display: flex !important;
+            }
+        }
+
+        
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: var(--surface-card);
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            padding: 0 1rem;
+            z-index: 999;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .mobile-hamburger {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-brand {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-left: 0.75rem;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">LinkUpPro.App</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - LinkUpPro.App - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+    @if (isAuthenticated)
+    {
+
+        <header class="mobile-header">
+            <button type="button" class="mobile-hamburger" id="btnMobileMenu" aria-label="Abrir menú">
+                <i class='bx bx-menu'></i>
+            </button>
+            <span class="mobile-brand">🔗 LinkUpPro</span>
+        </header>
+
+
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+        <aside class="sidebar" id="appSidebar">
+
+            <div class="sidebar-profile">
+                <img src="@userPhoto"
+                     alt="Foto de perfil"
+                     class="sidebar-avatar"
+                     onerror="this.src='/img/default-avatar.png'" />
+                <div class="sidebar-fullname">@userFirstName @userLastName</div>
+                <div class="sidebar-username">@@@userName</div>
+            </div>
+
+
+            <nav class="sidebar-nav">
+                <a asp-controller="Home" asp-action="Index"
+                   class="sidebar-link @(currentController == "Home" ? "active" : "")">
+                    <i class='bx bx-home'></i>
+                    <span>Inicio</span>
+                </a>
+
+                <a asp-controller="Perfil" asp-action="Index"
+                   class="sidebar-link @(currentController == "Perfil" ? "active" : "")">
+                    <i class='bx bx-user'></i>
+                    <span>Mi Perfil</span>
+                </a>
+
+                <a asp-controller="Solicitudes" asp-action="Index"
+                   class="sidebar-link @(currentController == "Solicitudes" ? "active" : "")">
+                    <i class='bx bx-bell'></i>
+                    <span>Solicitudes</span>
+                    @if (pendientesCount > 0)
+                    {
+                        <span class="sidebar-badge">@pendientesCount</span>
+                    }
+                </a>
+
+                <a asp-controller="Cuenta" asp-action="Logout"
+                   class="sidebar-link sidebar-link--logout">
+                    <i class='bx bx-log-out'></i>
+                    <span>Cerrar sesión</span>
+                </a>
+            </nav>
+
+
+            <div class="sidebar-footer">
+                <button type="button" class="sidebar-theme-toggle" id="btnThemeToggle" title="Cambiar tema">
+                    <i class='bx bx-moon'></i>
+                    <span class="theme-label">Modo oscuro</span>
+                </button>
+            </div>
+        </aside>
+    }
+
+    <main class="main-content @(isAuthenticated ? "main-content--with-sidebar" : "")">
+        @RenderBody()
+    </main>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+
+        const btnThemeToggle = document.getElementById('btnThemeToggle');
+
+        function updateIcon(theme) {
+            if (!btnThemeToggle) return;
+            const icon = btnThemeToggle.querySelector('i');
+            const label = btnThemeToggle.querySelector('.theme-label');
+            if (theme === 'light') {
+                icon.className = 'bx bx-moon';
+                if (label) label.textContent = 'Modo oscuro';
+            } else {
+                icon.className = 'bx bx-sun';
+                if (label) label.textContent = 'Modo claro';
+            }
+        }
+
+
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        updateIcon(currentTheme);
+
+        if (btnThemeToggle) {
+            btnThemeToggle.addEventListener('click', () => {
+                let theme = document.documentElement.getAttribute('data-theme');
+                let newTheme = theme === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateIcon(newTheme);
+            });
+        }
+
+
+        const btnMobile = document.getElementById('btnMobileMenu');
+        const sidebar = document.getElementById('appSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() {
+            if (sidebar) sidebar.classList.add('open');
+            if (overlay) overlay.classList.add('active');
+        }
+
+        function closeSidebar() {
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        if (btnMobile) btnMobile.addEventListener('click', openSidebar);
+        if (overlay) overlay.addEventListener('click', closeSidebar);
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

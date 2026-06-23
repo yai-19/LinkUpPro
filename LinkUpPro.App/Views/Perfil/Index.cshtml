@@ -1,0 +1,186 @@
+@model LinkUpPro.Core.Application.ViewModels.Cuenta.PerfilViewModel
+@{
+    ViewData["Title"] = "Mi perfil";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var fotoSrc = string.IsNullOrEmpty(Model.FotoPerfilURL) ? "/img/default-avatar.png" : Model.FotoPerfilURL;
+}
+
+<div class="perfil-wrapper">
+
+
+    <div class="perfil-header">
+        <img src="@fotoSrc" alt="Foto de perfil" class="perfil-avatar" id="imgPreviewPerfil" />
+        <div class="perfil-header-info">
+            <h1 class="perfil-nombre">@Model.Nombre @Model.Apellidos</h1>
+            <p class="perfil-username">@@@Model.NombreUsuario</p>
+        </div>
+    </div>
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert-success" style="margin-bottom:1.5rem;">✓ @TempData["Exito"]</div>
+    }
+
+    <form asp-action="Index" method="post" enctype="multipart/form-data" class="perfil-form">
+        @Html.AntiForgeryToken()
+
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly" class="alert-error" style="margin-bottom:1rem;"></div>
+
+
+        <div class="perfil-section">
+            <h2 class="section-title">Información personal</h2>
+
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Correo electrónico <span class="readonly-badge">Solo lectura</span></label>
+                    <input type="text" class="form-input readonly" value="@Model.CorreoElectronico" readonly />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nombre de usuario <span class="readonly-badge">Solo lectura</span></label>
+                    <input type="text" class="form-input readonly" value="@Model.NombreUsuario" readonly />
+                </div>
+            </div>
+
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Nombre" class="form-label">Nombre <span class="required-mark">*</span></label>
+                    <input asp-for="Nombre" id="txtNombre" class="form-input" />
+                    <span asp-validation-for="Nombre" class="field-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Apellidos" class="form-label">Apellido <span class="required-mark">*</span></label>
+                    <input asp-for="Apellidos" id="txtApellidos" class="form-input" />
+                    <span asp-validation-for="Apellidos" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Telefono" class="form-label">Teléfono <span class="required-mark">*</span></label>
+                <input asp-for="Telefono" id="txtTelefono" class="form-input" placeholder="809-555-1234" />
+                <span asp-validation-for="Telefono" class="field-error"></span>
+            </div>
+
+
+            <div class="form-group">
+                <label class="form-label">Foto de perfil <span class="optional-badge">Opcional</span></label>
+                <p class="form-hint">Si no selecciona una nueva imagen, se conservará la actual.</p>
+                <input type="file" name="FotoPerfil" id="fileFotoPerfil" class="form-input-file"
+                       accept=".jpg,.jpeg,.png,.webp" onchange="previsualizarFoto(this)" />
+            </div>
+        </div>
+
+
+        <div class="perfil-section">
+            <h2 class="section-title">Cambiar contraseña <span class="optional-badge">Opcional</span></h2>
+            <p class="form-hint">Deja los tres campos vacíos si no deseas cambiar tu contraseña.</p>
+
+
+            <div class="form-group">
+                <label asp-for="ContrasenaActual" class="form-label">Contraseña actual</label>
+                <div class="password-wrapper">
+                    <input asp-for="ContrasenaActual" id="txtContrasenaActual" class="form-input"
+                           type="password" placeholder="••••••••" autocomplete="current-password" />
+                    <button type="button" class="toggle-password"
+                            onclick="alternarContrasena('txtContrasenaActual','ico1')" tabindex="-1">
+                        <span id="ico1">👁</span>
+                    </button>
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                <label asp-for="NuevaContrasena" class="form-label">Nueva contraseña</label>
+                <div class="password-wrapper">
+                    <input asp-for="NuevaContrasena" id="txtNuevaContrasena" class="form-input"
+                           type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password"
+                           oninput="evaluarFortaleza(this.value)" />
+                    <button type="button" class="toggle-password"
+                            onclick="alternarContrasena('txtNuevaContrasena','ico2')" tabindex="-1">
+                        <span id="ico2">👁</span>
+                    </button>
+                </div>
+
+                <div class="strength-bar" id="strengthBar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <span class="strength-label" id="strengthLabel"></span>
+                <span asp-validation-for="NuevaContrasena" class="field-error"></span>
+            </div>
+
+
+            <div class="form-group">
+                <label asp-for="ConfirmarNuevaContrasena" class="form-label">Confirmar nueva contraseña</label>
+                <div class="password-wrapper">
+                    <input asp-for="ConfirmarNuevaContrasena" id="txtConfirmarNueva" class="form-input"
+                           type="password" placeholder="Repite la nueva contraseña" autocomplete="new-password" />
+                    <button type="button" class="toggle-password"
+                            onclick="alternarContrasena('txtConfirmarNueva','ico3')" tabindex="-1">
+                        <span id="ico3">👁</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="form-actions perfil-actions">
+            <a asp-controller="Home" asp-action="Index" id="btnVolver" class="btn-secondary">
+                ← Volver atrás
+            </a>
+            <button type="submit" id="btnGuardar" class="btn-primary">
+                Guardar cambios
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        function alternarContrasena(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+            icon.textContent = input.type === 'password' ? '👁' : '🙈';
+        }
+
+        function previsualizarFoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('imgPreviewPerfil').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function evaluarFortaleza(valor) {
+            const criterios = [
+                valor.length >= 8,
+                /[A-Z]/.test(valor),
+                /[a-z]/.test(valor),
+                /[0-9]/.test(valor),
+                /[^A-Za-z0-9]/.test(valor)
+            ];
+            const cumplidos = criterios.filter(Boolean).length;
+            const fill = document.getElementById('strengthFill');
+            const label = document.getElementById('strengthLabel');
+            if (!fill || !label) return;
+
+            if (cumplidos <= 2) {
+                fill.style.width = '33%'; fill.style.background = '#ef4444';
+                label.textContent = 'Débil'; label.style.color = '#ef4444';
+            } else if (cumplidos <= 4) {
+                fill.style.width = '66%'; fill.style.background = '#f59e0b';
+                label.textContent = 'Media'; label.style.color = '#f59e0b';
+            } else {
+                fill.style.width = '100%'; fill.style.background = '#22c55e';
+                label.textContent = 'Fuerte'; label.style.color = '#22c55e';
+            }
+        }
+    </script>
+}

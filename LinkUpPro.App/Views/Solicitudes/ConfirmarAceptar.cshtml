@@ -1,0 +1,36 @@
+@using LinkUpPro.Core.Application.Interfaces
+@model ConfirmacionSolicitudDto
+@{
+    ViewData["Title"] = "Confirmar aceptar solicitud";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var foto = string.IsNullOrEmpty(Model.OtroUsuarioFoto) ? "/img/default-avatar.png" : Model.OtroUsuarioFoto;
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="confirm-icon">🤝</div>
+        <h2 class="auth-title">Aceptar solicitud</h2>
+
+        <div class="confirm-user-card">
+            <img src="@foto" alt="Foto de @Model.OtroUsuarioNombre" class="perfil-avatar" />
+            <div>
+                <p class="sol-nombre">@Model.OtroUsuarioNombre @Model.OtroUsuarioApellidos</p>
+                <p class="sol-username">@@@Model.OtroUsuarioUsername</p>
+            </div>
+        </div>
+
+        <!-- Doc pág. 47 línea 3447 — mensaje exacto -->
+        <p class="confirm-msg">
+            ¿Está seguro que desea aceptar la solicitud de amistad del usuario
+            <strong>@Model.OtroUsuarioUsername</strong>?
+        </p>
+
+        <form asp-action="ConfirmarAceptar" asp-route-id="@Model.Id" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+            <div class="form-actions">
+                <a asp-action="Index" id="btnCancelarAceptar" class="btn-secondary">Cancelar</a>
+                <button type="submit" id="btnConfirmarAceptar" class="btn-primary">Aceptar</button>
+            </div>
+        </form>
+    </div>
+</div>

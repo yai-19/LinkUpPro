@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Cuenta creada";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">✉️</div>
+            <h1 class="auth-title">¡Cuenta creada!</h1>
+        </div>
+        <div class="info-message">
+            <p>Su cuenta fue creada correctamente. Hemos enviado un enlace de activación a su correo electrónico.</p>
+            <p class="info-hint">Revisa tu bandeja de entrada y haz clic en el enlace para activar tu cuenta antes de iniciar sesión.</p>
+        </div>
+        <div class="form-actions">
+            <a asp-controller="Cuenta" asp-action="Login" id="lnkVolverLogin" class="btn-primary">Ir al inicio de sesión</a>
+        </div>
+    </div>
+</div>
