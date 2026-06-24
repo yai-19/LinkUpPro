@@ -6,6 +6,8 @@ using LinkUpPro.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using LinkUpPro.Core.Domain.Interfaces.Battleship;
+using LinkUpPro.Infrastructure.Persistence.Repositories.Battleship;
 
 namespace LinkUpPro.Infrastructure.Persistence
 {
@@ -46,6 +48,11 @@ namespace LinkUpPro.Infrastructure.Persistence
                 services.AddScoped<IReaccionRepository, ReaccionRepository>();
                 services.AddScoped<IAmistadRepository, AmistadRepository>();
                 services.AddScoped<INotificacionRepository, NotificacionRepository>();
+
+                services.AddScoped<IPartidaRepository, PartidaRepository>();
+                services.AddScoped<IBarcoRepository, BarcoRepository>();
+                services.AddScoped<IPosicionBarcoRepository, PosicionBarcoRepository>();
+                services.AddScoped<IAtaqueRepository, AtaqueRepository>();
                 #endregion
             }
         }

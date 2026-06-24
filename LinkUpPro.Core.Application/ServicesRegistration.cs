@@ -23,7 +23,7 @@ namespace LinkUpPro.Core.Application
             services.AddScoped<IAtaqueService, AtaqueService>();
             services.AddScoped<IPartidaService, PartidaService>();
             services.AddScoped<LinkUpPro.Core.Application.Interfaces.ISolicitudAmistadService, LinkUpPro.Core.Application.Services.SolicitudAmistadService>();
-
+            services.AddScoped<ITableroService, TableroService>();
             #endregion
 
 
