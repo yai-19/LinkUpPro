@@ -10,9 +10,12 @@ namespace LinkUpPro.Core.Application
         public static void AddApplicationLayerIoc(this IServiceCollection services)
         {
             #region Services IOC
+            services.AddScoped<IPublicacionService, PublicacionService>();
+            services.AddScoped<IComentarioService, ComentarioService>();
+            services.AddScoped<IRespuestaService, RespuestaService>();
+            services.AddScoped<IReaccionService, ReaccionService>();
             services.AddScoped<IAmistadService, AmistadService>();
             services.AddScoped<INotificacionService, NotificacionService>();
-            services.AddScoped<IPublicacionService, PublicacionService>();
             #endregion
 
 

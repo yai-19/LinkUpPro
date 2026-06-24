@@ -2,6 +2,7 @@
 using LinkUpPro.Core.Domain.Interfaces;
 using LinkUpPro.Infrastructure.Identity.Entities;
 using LinkUpPro.Infrastructure.Persistence.Contexts;
+using LinkUpPro.Infrastructure.Persistence.Repositories;
 using LinkUpPro.Infrastructure.Persistence.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -37,7 +38,14 @@ namespace LinkUpPro.Infrastructure.Persistence
 
                 #region Repositories IOC
                 services.AddScoped<ISolicitudAmistadService, SolicitudAmistadService>();
-                //services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+               
+                services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+                services.AddScoped<IPublicacionRepository, PublicacionRepository>();
+                services.AddScoped<IComentarioRepository, ComentarioRepository>();
+                services.AddScoped<IRespuestaRepository, RespuestaRepository>();
+                services.AddScoped<IReaccionRepository, ReaccionRepository>();
+                services.AddScoped<IAmistadRepository, AmistadRepository>();
+                services.AddScoped<INotificacionRepository, NotificacionRepository>();
                 #endregion
             }
         }

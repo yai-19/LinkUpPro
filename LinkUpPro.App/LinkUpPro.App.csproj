@@ -23,8 +23,4 @@
     <ProjectReference Include="..\LinkUpPro.Infrastructure.Shared\LinkUpPro.Infrastructure.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Controllers\Social\" />
-  </ItemGroup>
-
 </Project>

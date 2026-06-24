@@ -9,5 +9,7 @@ namespace LinkUpPro.Core.Application.Interfaces.Social
         Task EnviarNotificacionAsync(string origenId, string destinoId, TipoNotificacion tipo, string descripcion, int? publicacionId = null);
         Task<List<NotificacionDto>> ObtenerMisNotificacionesAsync(string usuarioDestinoId);
         Task MarcarComoLeidaAsync(int notificacionId);
+        Task<int> ContarNoLeidasAsync(string usuarioDestinoId);
+        Task MarcarTodasComoLeidasAsync(string usuarioDestinoId);
     }
 }

@@ -8,5 +8,7 @@ namespace LinkUpPro.Core.Application.Interfaces.Social
     {
         Task<List<PublicacionFeedDto>> ObtenerFeedDetalladoAsync(string usuarioAutenticadoId, FeedFiltroViewModel filtros);
         Task<PublicacionDto?> CrearConMediosAsync(PublicacionViewModel model, string usuarioId);
+        Task<PublicacionDto?> EditarConMediosAsync(int id, PublicacionViewModel model, string usuarioId);
+        Task<bool> EliminarPublicacionAsync(int id, string usuarioId);
     }
 }
