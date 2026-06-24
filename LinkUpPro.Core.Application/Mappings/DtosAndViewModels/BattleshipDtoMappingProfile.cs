@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace LinkUpPro.Infrastructure.Persistence.EntitiesConfigurations
+namespace LinkUpPro.Core.Application.Mappings.DtosAndViewModels
 {
-    internal class PartidaConfiguration
+    internal class BattleshipDtoMappingProfile
     {
     }
 }
