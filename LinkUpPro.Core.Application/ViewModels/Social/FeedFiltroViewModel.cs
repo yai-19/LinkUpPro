@@ -7,5 +7,6 @@
         public DateTime? FechaDesde { get; set; }
         public DateTime? FechaHasta { get; set; } 
         public int? EstadoEdicionFiltro { get; set; }
+        public string? TextoBusquedaAmigo { get; set; }
     }
 }

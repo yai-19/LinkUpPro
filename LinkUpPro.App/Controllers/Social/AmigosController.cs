@@ -37,7 +37,6 @@ namespace LinkUpPro.WebApp.Controllers.Social
 
         private string UsuarioActualId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-
         public async Task<IActionResult> Index(FeedFiltroViewModel? filtros)
         {
             filtros ??= new FeedFiltroViewModel();
@@ -49,7 +48,6 @@ namespace LinkUpPro.WebApp.Controllers.Social
             }
 
             var amigosIds = await _amistadService.ObtenerIdsAmigosActivosAsync(UsuarioActualId);
-
             ViewBag.TotalAmigos = amigosIds.Count;
 
             var feedAmigos = ModelState.IsValid
@@ -59,14 +57,14 @@ namespace LinkUpPro.WebApp.Controllers.Social
             var soloDeAmigos = feedAmigos
                 .Where(f => f.Publicacion.UsuarioId != UsuarioActualId
                     && f.Publicacion.Privacidad == Privacidad.SoloAmigos)
-                .ToList(); // ← .ToList() para poder usar .Count
+                .ToList();
 
             ViewBag.PublicacionesDisponibles = soloDeAmigos.Count;
             ViewBag.Filtros = filtros;
             ViewBag.AmigosIds = amigosIds;
 
-            var todosAmigos = await _amistadService.GetAllAsync();
-            ViewBag.Amigos = todosAmigos;
+            var amigos = await _amistadService.ObtenerAmigosConDatosAsync(UsuarioActualId, filtros.TextoBusquedaAmigo);
+            ViewBag.Amigos = amigos;
 
             return View(soloDeAmigos);
         }

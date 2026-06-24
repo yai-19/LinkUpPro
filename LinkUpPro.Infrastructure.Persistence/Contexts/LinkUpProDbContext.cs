@@ -16,9 +16,6 @@ namespace LinkUpPro.Infrastructure.Persistence.Contexts
         public DbSet<Notificacion> Notificaciones { get; set; }
         public DbSet<Respuesta> Respuestas { get; set; }
         public DbSet<SolicitudAmistad> SolicitudesAmistad { get; set; }
-
-
-
         public DbSet<Partida> Partidas { get; set; }
         public DbSet<Barco> Barcos { get; set; }
         public DbSet<PosicionBarco> PosicionesBarco { get; set; }

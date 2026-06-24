@@ -5,6 +5,7 @@ using LinkUpPro.Core.Application.Interfaces.Social;
 using LinkUpPro.Core.Application.ViewModels.Social;
 using LinkUpPro.Core.Domain.Common.Enums;
 using LinkUpPro.Core.Domain.Common.Enums.Social;
+using LinkUpPro.Core.Domain.Entities;
 using LinkUpPro.Core.Domain.Entities.Social;
 using LinkUpPro.Core.Domain.Interfaces;
 using System.Text.RegularExpressions;
@@ -16,17 +17,20 @@ namespace LinkUpPro.Core.Application.Services.Social
         private readonly IPublicacionRepository _publicacionRepository;
         private readonly IGenericRepository<Amistad> _amistadRepository;
         private readonly IFileStorageService _fileStorage;
+        private readonly IUsuarioService _usuarioService;
         private readonly IMapper _mapper;
 
         public PublicacionService(
             IPublicacionRepository repository,
             IGenericRepository<Amistad> friendshipRepository,
             IFileStorageService fileStorage,
+            IUsuarioService usuario,
             IMapper mapper) : base(repository, mapper)
         {
             _publicacionRepository = repository;
             _amistadRepository = friendshipRepository;
             _fileStorage = fileStorage;
+            _usuarioService = usuario;
             _mapper = mapper;
         }
 
@@ -60,7 +64,8 @@ namespace LinkUpPro.Core.Application.Services.Social
             return await AddAsync(dto);
         }
 
-        public async Task<List<PublicacionFeedDto>> ObtenerFeedDetalladoAsync(string usuarioAutenticadoId, FeedFiltroViewModel filtros)
+        public async Task<List<PublicacionFeedDto>> ObtenerFeedDetalladoAsync(
+         string usuarioAutenticadoId, FeedFiltroViewModel filtros)
         {
             var amistades = await _amistadRepository.FindAsync(a =>
                 a.Estado == EstadoAmistad.Activa &&
@@ -72,20 +77,39 @@ namespace LinkUpPro.Core.Application.Services.Social
 
             amigosIds.Add(usuarioAutenticadoId);
 
-            var todasLasPublicaciones = await _publicacionRepository.GetFeedAsync(amigosIds);
+            var todasLasPublicaciones = await _publicacionRepository.GetFeedAsync(amigosIds, usuarioAutenticadoId);
 
             var publicacionesEntidades = todasLasPublicaciones
                 .Where(p =>
-                 (string.IsNullOrEmpty(filtros.TextoBusqueda) ||
-                 p.Contenido.Contains(filtros.TextoBusqueda, StringComparison.OrdinalIgnoreCase)) &&
-                (!filtros.TipoContenidoFiltro.HasValue ||
-                 (int)p.TipoContenido == filtros.TipoContenidoFiltro.Value) &&
-                (!filtros.FechaDesde.HasValue || p.FechaCreacion >= filtros.FechaDesde.Value) &&
-                (!filtros.FechaHasta.HasValue || p.FechaCreacion <= filtros.FechaHasta.Value.AddDays(1).AddTicks(-1)) &&
-                (!filtros.EstadoEdicionFiltro.HasValue ||
-                (filtros.EstadoEdicionFiltro == 1 && p.EstaEditada) ||
-                (filtros.EstadoEdicionFiltro == 2 && !p.EstaEditada)))
-            .ToList();
+                    (string.IsNullOrEmpty(filtros.TextoBusqueda) ||
+                     p.Contenido.Contains(filtros.TextoBusqueda, StringComparison.OrdinalIgnoreCase)) &&
+                    (!filtros.TipoContenidoFiltro.HasValue ||
+                     (int)p.TipoContenido == filtros.TipoContenidoFiltro.Value) &&
+                    (!filtros.FechaDesde.HasValue || p.FechaCreacion >= filtros.FechaDesde.Value) &&
+                    (!filtros.FechaHasta.HasValue || p.FechaCreacion <= filtros.FechaHasta.Value.AddDays(1).AddTicks(-1)) &&
+                    (!filtros.EstadoEdicionFiltro.HasValue ||
+                    (filtros.EstadoEdicionFiltro == 1 && p.EstaEditada) ||
+                    (filtros.EstadoEdicionFiltro == 2 && !p.EstaEditada)))
+                .ToList();
+
+            var todosLosIds = publicacionesEntidades
+                .Select(p => p.UsuarioId)
+                .Union(publicacionesEntidades
+                    .SelectMany(p => p.Comentarios ?? Enumerable.Empty<Comentario>())
+                    .Select(c => c.UsuarioId))
+                .Union(publicacionesEntidades
+                    .SelectMany(p => p.Comentarios ?? Enumerable.Empty<Comentario>())
+                    .SelectMany(c => c.Respuestas ?? Enumerable.Empty<Respuesta>())
+                    .Select(r => r.UsuarioId))
+                .Distinct();
+
+            var usuarios = await _usuarioService.ObtenerResumenesAsync(todosLosIds);
+
+            string NombreDe(string id) =>
+                usuarios.TryGetValue(id, out var u) ? u.Nombre : $"Usuario {id}";
+
+            string? FotoDe(string id) =>
+                usuarios.TryGetValue(id, out var u) ? u.Foto : null;
 
             var resultadoFeed = new List<PublicacionFeedDto>();
 
@@ -94,7 +118,8 @@ namespace LinkUpPro.Core.Application.Services.Social
                 var feedDto = new PublicacionFeedDto
                 {
                     Publicacion = _mapper.Map<PublicacionDto>(entidad),
-                    NombreAutor = $"Usuario {entidad.UsuarioId}", 
+                    NombreAutor = NombreDe(entidad.UsuarioId),
+                    FotoAutorUrl = FotoDe(entidad.UsuarioId),
                     TotalMeGusta = entidad.Reacciones?.Count(r => r.TipoReaccion == TipoReaccion.MeGusta) ?? 0,
                     TotalNoMeGusta = entidad.Reacciones?.Count(r => r.TipoReaccion == TipoReaccion.NoMeGusta) ?? 0
                 };
@@ -108,7 +133,7 @@ namespace LinkUpPro.Core.Application.Services.Social
                         var comJerarquico = new ComentarioJerarquicoDto
                         {
                             Comentario = _mapper.Map<ComentarioDto>(com),
-                            NombreAutor = $"Comentarista {com.UsuarioId}"
+                            NombreAutor = NombreDe(com.UsuarioId)
                         };
 
                         if (com.Respuestas != null)
@@ -118,17 +143,15 @@ namespace LinkUpPro.Core.Application.Services.Social
                             var dictRespuestas = todasLasRespuestas.Select(r => new RespuestaJerarquicaDto
                             {
                                 Respuesta = _mapper.Map<RespuestaDto>(r),
-                                NombreAutor = $"Usuario {r.UsuarioId}"
+                                NombreAutor = NombreDe(r.UsuarioId)
                             }).ToDictionary(r => r.Respuesta.Id);
 
                             foreach (var respNode in dictRespuestas.Values)
                             {
-                                if (respNode.Respuesta.RespuestaPadreId.HasValue)
+                                if (respNode.Respuesta.RespuestaPadreId.HasValue &&
+                                    dictRespuestas.TryGetValue(respNode.Respuesta.RespuestaPadreId.Value, out var nodoPadre))
                                 {
-                                    if (dictRespuestas.TryGetValue(respNode.Respuesta.RespuestaPadreId.Value, out var nodoPadre))
-                                    {
-                                        nodoPadre.SubRespuestas.Add(respNode);
-                                    }
+                                    nodoPadre.SubRespuestas.Add(respNode);
                                 }
                                 else
                                 {
@@ -146,6 +169,7 @@ namespace LinkUpPro.Core.Application.Services.Social
 
             return resultadoFeed;
         }
+
 
         public async Task<PublicacionDto?> EditarConMediosAsync(int id, PublicacionViewModel model, string usuarioId)
         {
