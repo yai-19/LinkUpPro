@@ -6,5 +6,6 @@ namespace LinkUpPro.Core.Domain.Interfaces
     {
         Task<Publicacion?> GetByIdWithIncludesAsync(int id);
         Task<List<Publicacion>> GetFeedAsync(List<string> amigosIds);
+        Task<List<Publicacion>> GetFeedAsync(List<string> amigosIds, string usuarioAutenticadoId);
     }
 }
