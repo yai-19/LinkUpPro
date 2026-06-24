@@ -1,11 +1,19 @@
-using LinkUpPro.Infrastructure.Persistence;
+using LinkUpPro.App.Extensions;
+using LinkUpPro.App.Filters;
 using LinkUpPro.Core.Application;
 using LinkUpPro.Infrastructure.Identity;
+using LinkUpPro.Infrastructure.Persistence;
 using LinkUpPro.Infrastructure.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddAuditoriaSeguridadGlobal();
+builder.Services.AddCsrfGlobal();
+
+builder.Services.AddAuditoriaSeguridadGlobal();
+builder.Services.AddCsrfGlobal();
 
 builder.Services.AddSession(opt =>
 {

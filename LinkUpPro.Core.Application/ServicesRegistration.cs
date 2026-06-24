@@ -1,5 +1,5 @@
-﻿using LinkUpPro.Core.Application.Interfaces.Social;
-using LinkUpPro.Core.Application.Services.Social;
+﻿using LinkUpPro.Core.Application.Interfaces.Battleship;
+using LinkUpPro.Core.Application.Services.Battleship;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
@@ -16,6 +16,11 @@ namespace LinkUpPro.Core.Application
             services.AddScoped<IReaccionService, ReaccionService>();
             services.AddScoped<IAmistadService, AmistadService>();
             services.AddScoped<INotificacionService, NotificacionService>();
+            services.AddScoped<IPosicionamientoService, PosicionamientoService>();
+            services.AddScoped<ITurnoService, TurnoService>();
+            services.AddScoped<IAtaqueService, AtaqueService>();
+            services.AddScoped<IPartidaService, PartidaService>();
+
             #endregion
 
 
