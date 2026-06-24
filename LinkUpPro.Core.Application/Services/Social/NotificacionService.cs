@@ -9,17 +9,20 @@ namespace LinkUpPro.Core.Application.Services.Social
 {
     public class NotificacionService : GenericService<Notificacion, NotificacionDto>, INotificacionService
     {
-        private readonly IGenericRepository<Notificacion> _notificacionRepository;
-
-        public NotificacionService(IGenericRepository<Notificacion> repository, IMapper mapper) : base(repository, mapper)
+        private readonly INotificacionRepository _notificacionRepository;
+        private readonly IMapper _mapper;
+        public NotificacionService(
+            INotificacionRepository repository,
+            IMapper mapper) : base(repository, mapper)
         {
             _notificacionRepository = repository;
-        
+            _mapper = mapper;
+            
         }
 
-        public async Task EnviarNotificacionAsync(string origenId, string destinoId, TipoNotificacion tipo, string descripcion, int? publicacionId = null)
+        public async Task EnviarNotificacionAsync(string origenId, string destinoId,
+            TipoNotificacion tipo, string descripcion, int? publicacionId = null)
         {
-            // Evitar auto-notificaciones 
             if (origenId == destinoId) return;
 
             var notificacionDto = new NotificacionDto
@@ -38,15 +41,31 @@ namespace LinkUpPro.Core.Application.Services.Social
 
         public async Task<List<NotificacionDto>> ObtenerMisNotificacionesAsync(string usuarioDestinoId)
         {
-            var entidades = await _notificacionRepository.FindAsync(n => n.UsuarioDestinoId == usuarioDestinoId);
-            var ordenadas = entidades.OrderByDescending(n => n.FechaCreacion).ToList();
-            return _mapper.Map<List<NotificacionDto>>(ordenadas);
+            var entidades = await _notificacionRepository.GetByDestinoOrdenadoAsync(usuarioDestinoId);
+            return _mapper.Map<List<NotificacionDto>>(entidades);
         }
 
         public async Task MarcarComoLeidaAsync(int notificacionId)
         {
             var notificacion = await _notificacionRepository.GetByIdAsync(notificacionId);
             if (notificacion != null)
+            {
+                notificacion.EstaLeida = true;
+                await _notificacionRepository.UpdateAsync(notificacion);
+            }
+        }
+
+        public async Task<int> ContarNoLeidasAsync(string usuarioDestinoId)
+        {
+            return await _notificacionRepository.ContarNoLeidasAsync(usuarioDestinoId);
+        }
+
+        public async Task MarcarTodasComoLeidasAsync(string usuarioDestinoId)
+        {
+            var noLeidas = await _notificacionRepository.FindAsync(n =>
+                n.UsuarioDestinoId == usuarioDestinoId && !n.EstaLeida);
+
+            foreach (var notificacion in noLeidas)
             {
                 notificacion.EstaLeida = true;
                 await _notificacionRepository.UpdateAsync(notificacion);

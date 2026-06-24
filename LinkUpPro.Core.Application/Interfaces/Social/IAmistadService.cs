@@ -7,5 +7,7 @@ namespace LinkUpPro.Core.Application.Interfaces.Social
     {
         Task<List<string>> ObtenerIdsAmigosActivosAsync(string usuarioId);
         Task<List<string>> CalcularAmigosEnComunAsync(string usuarioId1, string usuarioId2);
+        Task<bool> ExisteAmistadActivaAsync(string usuarioId1, string usuarioId2);
+        Task<AmistadDto?> ObtenerAmistadAsync(string usuarioId1, string usuarioId2);
     }
 }
