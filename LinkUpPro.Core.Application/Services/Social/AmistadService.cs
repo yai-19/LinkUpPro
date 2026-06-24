@@ -9,16 +9,20 @@ namespace LinkUpPro.Core.Application.Services.Social
 {
     public class AmistadService : GenericService<Amistad, AmistadDto>, IAmistadService
     {
-        private readonly IGenericRepository<Amistad> _amistadRepository;
-
-        public AmistadService(IGenericRepository<Amistad> repository, IMapper mapper) : base(repository, mapper)
+        private readonly IAmistadRepository _amistadRepository;
+        private readonly IMapper _mapper;
+        public AmistadService(
+            IAmistadRepository repository,
+            IMapper mapper) : base(repository, mapper)
         {
             _amistadRepository = repository;
+            _mapper = mapper;
         }
 
         public async Task<List<string>> ObtenerIdsAmigosActivosAsync(string usuarioId)
         {
-            var friendships = await _amistadRepository.FindAsync(a => a.Estado == EstadoAmistad.Activa &&
+            var friendships = await _amistadRepository.FindAsync(a =>
+                a.Estado == EstadoAmistad.Activa &&
                 (a.UsuarioUnoId == usuarioId || a.UsuarioDosId == usuarioId));
 
             return friendships
@@ -28,16 +32,21 @@ namespace LinkUpPro.Core.Application.Services.Social
 
         public async Task<List<string>> CalcularAmigosEnComunAsync(string usuarioId1, string usuarioId2)
         {
-            // 1. Obtener amigos del primer usuario usando LINQ
             var amigosUsuario1 = await ObtenerIdsAmigosActivosAsync(usuarioId1);
-
-            // 2. Obtener amigos del segundo usuario usando LINQ
             var amigosUsuario2 = await ObtenerIdsAmigosActivosAsync(usuarioId2);
+            return amigosUsuario1.Intersect(amigosUsuario2).ToList();
+        }
 
-            // 3. Intersección dinámica rigurosa con LINQ (.Intersect)
-            var idsEnComun = amigosUsuario1.Intersect(amigosUsuario2).ToList();
-
-            return idsEnComun;
+        public async Task<bool> ExisteAmistadActivaAsync(string usuarioId1, string usuarioId2)
+        {
+            var amistad = await _amistadRepository.GetAmistadActivaAsync(usuarioId1, usuarioId2);
+            return amistad != null;
+        }
+        
+        public async Task<AmistadDto?> ObtenerAmistadAsync(string usuarioId1, string usuarioId2)
+        {
+            var entidad = await _amistadRepository.GetAmistadActivaAsync(usuarioId1, usuarioId2);
+            return entidad == null ? null : _mapper.Map<AmistadDto>(entidad);
         }
     }
 }

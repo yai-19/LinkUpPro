@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using LinkUpPro.Core.Application.Dtos.Social;
+using LinkUpPro.Core.Application.Interfaces;
 using LinkUpPro.Core.Application.Interfaces.Social;
 using LinkUpPro.Core.Application.ViewModels.Social;
 using LinkUpPro.Core.Domain.Common.Enums;
@@ -12,18 +13,20 @@ namespace LinkUpPro.Core.Application.Services.Social
 {
     public class PublicacionService : GenericService<Publicacion, PublicacionDto>, IPublicacionService
     {
-        private readonly IGenericRepository<Publicacion> _publicacionRepository;
+        private readonly IPublicacionRepository _publicacionRepository;
         private readonly IGenericRepository<Amistad> _amistadRepository;
+        private readonly IFileStorageService _fileStorage;
         private readonly IMapper _mapper;
-        private readonly string[] _extensionesValidas = { ".jpg", ".jpeg", ".png" };
 
         public PublicacionService(
-            IGenericRepository<Publicacion> repository,
+            IPublicacionRepository repository,
             IGenericRepository<Amistad> friendshipRepository,
+            IFileStorageService fileStorage,
             IMapper mapper) : base(repository, mapper)
         {
             _publicacionRepository = repository;
             _amistadRepository = friendshipRepository;
+            _fileStorage = fileStorage;
             _mapper = mapper;
         }
 
@@ -34,24 +37,7 @@ namespace LinkUpPro.Core.Application.Services.Social
 
             if (model.TipoContenido == TipoContenido.Imagen && model.ImagenArchivo != null)
             {
-                if (model.ImagenArchivo.Length > 5 * 1024 * 1024)
-                    throw new ArgumentException("El archivo supera el límite máximo permitido de 5MB."); 
-
-                var extension = Path.GetExtension(model.ImagenArchivo.FileName).ToLower();
-                if (!_extensionesValidas.Contains(extension))
-                    throw new ArgumentException("Formato de imagen no válido. Solo se permiten .jpg, .jpeg o .png."); 
-
-                string carpetaDestino = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "posts");
-                if (!Directory.Exists(carpetaDestino)) Directory.CreateDirectory(carpetaDestino);
-
-                string nombreUnico = $"{Guid.NewGuid()}{extension}";
-                string rutaFisica = Path.Combine(carpetaDestino, nombreUnico);
-
-                using (var stream = new FileStream(rutaFisica, FileMode.Create))
-                {
-                    await model.ImagenArchivo.CopyToAsync(stream);
-                }
-                rutaImagen = $"/uploads/posts/{nombreUnico}";
+                rutaImagen = await _fileStorage.SaveImageAsync(model.ImagenArchivo, "posts");
             }
 
             if (model.TipoContenido == TipoContenido.VideoYouTube && !string.IsNullOrWhiteSpace(model.EnlaceYouTube))
@@ -59,13 +45,9 @@ namespace LinkUpPro.Core.Application.Services.Social
                 var regex = new Regex(@"(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|\&v=))([^#\&\? ]+)");
                 var match = regex.Match(model.EnlaceYouTube);
                 if (match.Success)
-                {
                     idYouTube = match.Groups[1].Value;
-                }
                 else
-                {
-                    throw new ArgumentException("El enlace de YouTube proporcionado no tiene un formato válido."); 
-                }
+                    throw new ArgumentException("El enlace de YouTube proporcionado no tiene un formato válido.");
             }
 
             var dto = _mapper.Map<PublicacionDto>(model);
@@ -80,23 +62,30 @@ namespace LinkUpPro.Core.Application.Services.Social
 
         public async Task<List<PublicacionFeedDto>> ObtenerFeedDetalladoAsync(string usuarioAutenticadoId, FeedFiltroViewModel filtros)
         {
-            var amistades = await _amistadRepository.FindAsync(a => a.Estado == EstadoAmistad.Activa &&
+            var amistades = await _amistadRepository.FindAsync(a =>
+                a.Estado == EstadoAmistad.Activa &&
                 (a.UsuarioUnoId == usuarioAutenticadoId || a.UsuarioDosId == usuarioAutenticadoId));
 
             var amigosIds = amistades
                 .Select(a => a.UsuarioUnoId == usuarioAutenticadoId ? a.UsuarioDosId : a.UsuarioUnoId)
                 .ToList();
 
-            amigosIds.Add(usuarioAutenticadoId); 
+            amigosIds.Add(usuarioAutenticadoId);
 
-            var publicacionesEntidades = await _publicacionRepository.FindAsync(p =>
-                !p.EstaEliminada &&
-                amigosIds.Contains(p.UsuarioId) &&
-                (string.IsNullOrEmpty(filtros.TextoBusqueda) || p.Contenido.Contains(filtros.TextoBusqueda)) &&
-                (!filtros.TipoContenidoFiltro.HasValue || (int)p.TipoContenido == filtros.TipoContenidoFiltro.Value) &&
-                (!filtros.FechaDesde.HasValue || p.FechaCreacion >= filtros.FechaDesde.Value));
+            var todasLasPublicaciones = await _publicacionRepository.GetFeedAsync(amigosIds);
 
-            publicacionesEntidades = publicacionesEntidades.OrderByDescending(p => p.FechaCreacion).ToList();
+            var publicacionesEntidades = todasLasPublicaciones
+                .Where(p =>
+                 (string.IsNullOrEmpty(filtros.TextoBusqueda) ||
+                 p.Contenido.Contains(filtros.TextoBusqueda, StringComparison.OrdinalIgnoreCase)) &&
+                (!filtros.TipoContenidoFiltro.HasValue ||
+                 (int)p.TipoContenido == filtros.TipoContenidoFiltro.Value) &&
+                (!filtros.FechaDesde.HasValue || p.FechaCreacion >= filtros.FechaDesde.Value) &&
+                (!filtros.FechaHasta.HasValue || p.FechaCreacion <= filtros.FechaHasta.Value.AddDays(1).AddTicks(-1)) &&
+                (!filtros.EstadoEdicionFiltro.HasValue ||
+                (filtros.EstadoEdicionFiltro == 1 && p.EstaEditada) ||
+                (filtros.EstadoEdicionFiltro == 2 && !p.EstaEditada)))
+            .ToList();
 
             var resultadoFeed = new List<PublicacionFeedDto>();
 
@@ -157,5 +146,63 @@ namespace LinkUpPro.Core.Application.Services.Social
 
             return resultadoFeed;
         }
+
+        public async Task<PublicacionDto?> EditarConMediosAsync(int id, PublicacionViewModel model, string usuarioId)
+        {
+            var entidad = await _publicacionRepository.GetByIdAsync(id);
+            if (entidad == null || entidad.UsuarioId != usuarioId || entidad.EstaEliminada)
+                return null;
+
+            if (model.TipoContenido == TipoContenido.VideoYouTube && entidad.RutaImagen != null)
+            {
+                await _fileStorage.DeleteImageAsync(entidad.RutaImagen);
+                entidad.RutaImagen = null;
+            }
+
+            if (model.TipoContenido == TipoContenido.Imagen)
+            {
+                entidad.IdVideoYouTube = null;
+                entidad.EnlaceYouTube = null;
+
+                if (model.ImagenArchivo != null)
+                {
+                    if (entidad.RutaImagen != null)
+                        await _fileStorage.DeleteImageAsync(entidad.RutaImagen);
+
+                    entidad.RutaImagen = await _fileStorage.SaveImageAsync(model.ImagenArchivo, "posts");
+                }
+            }
+
+            if (model.TipoContenido == TipoContenido.VideoYouTube && !string.IsNullOrWhiteSpace(model.EnlaceYouTube))
+            {
+                var regex = new Regex(@"(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|\&v=))([^#\&\? ]+)");
+                var match = regex.Match(model.EnlaceYouTube);
+                if (!match.Success)
+                    throw new ArgumentException("El enlace de YouTube proporcionado no tiene un formato válido.");
+
+                entidad.IdVideoYouTube = match.Groups[1].Value;
+                entidad.EnlaceYouTube = model.EnlaceYouTube;
+            }
+
+            entidad.Contenido = model.Contenido.Trim();
+            entidad.TipoContenido = model.TipoContenido;
+            entidad.Privacidad = model.Privacidad;
+            entidad.PermiteComentarios = model.PermiteComentarios;
+            entidad.EstaEditada = true;
+            entidad.FechaEdicion = DateTime.Now;
+
+            await _publicacionRepository.UpdateAsync(entidad);
+            return _mapper.Map<PublicacionDto>(entidad);
+        }
+        public async Task<bool> EliminarPublicacionAsync(int id, string usuarioId)
+        {
+            var entidad = await _publicacionRepository.GetByIdAsync(id);
+            if (entidad == null || entidad.UsuarioId != usuarioId) return false;
+
+            entidad.EstaEliminada = true;
+            await _publicacionRepository.UpdateAsync(entidad);
+            return true;
+        }
+        
     }
 }
