@@ -1,5 +1,5 @@
 using System;
-using LinkUpPro.Core.Domain.Common.Enums.Social;
+using LinkUpPro.Core.Domain.Common.Enums;
 
 namespace LinkUpPro.Core.Domain.Entities
 {
@@ -23,8 +23,7 @@ namespace LinkUpPro.Core.Domain.Entities
         public DateTime? FechaRespuesta { get; set; }
         public DateTime? FechaCancelacion { get; set; } 
 
-        // ─── Visibilidad en historial del emisor (doc pág. 47)
-        // Ocultar es lógico — no elimina ni cambia estado
+        // Visibilidad en historial del emisor (doc pág. 47)
         public bool VisibleParaEmisor { get; set; } = true;
     }
 

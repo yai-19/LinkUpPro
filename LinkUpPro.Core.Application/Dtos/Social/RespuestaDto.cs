@@ -12,4 +12,5 @@ namespace LinkUpPro.Core.Application.Dtos.Social
         public int ComentarioId { get; set; }
         public int? RespuestaPadreId { get; set; }
         public required string UsuarioId { get; set; } 
+    }
 }
