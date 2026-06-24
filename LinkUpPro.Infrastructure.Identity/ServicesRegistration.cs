@@ -100,6 +100,7 @@ namespace LinkUpPro.Infrastructure.Identity
 
             #region Servicios
             services.AddScoped<ICuentaService, CuentaService>();
+            services.AddScoped<IUsuarioService, UsuarioService>();
             #endregion
         }
     }

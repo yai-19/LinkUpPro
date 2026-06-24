@@ -1,4 +1,4 @@
-﻿using LinkUpPro.Core.Application.Interfaces;
+using LinkUpPro.Core.Application.Interfaces;
 using LinkUpPro.Core.Domain.Interfaces;
 using LinkUpPro.Infrastructure.Identity.Entities;
 using LinkUpPro.Infrastructure.Persistence.Contexts;
@@ -36,7 +36,8 @@ namespace LinkUpPro.Infrastructure.Persistence
             #endregion
 
                 #region Repositories IOC
-                services.AddScoped<ISolicitudAmistadService, SolicitudAmistadService>();
+                services.AddScoped<LinkUpPro.Core.Domain.Interfaces.ISolicitudAmistadRepository, LinkUpPro.Infrastructure.Persistence.Repositories.SolicitudAmistadRepository>();
+                services.AddScoped<LinkUpPro.Core.Domain.Interfaces.IAmistadRepository, LinkUpPro.Infrastructure.Persistence.Repositories.AmistadRepository>();
                 //services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
                 #endregion
             }

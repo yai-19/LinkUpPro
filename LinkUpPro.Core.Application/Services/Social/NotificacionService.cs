@@ -14,7 +14,7 @@ namespace LinkUpPro.Core.Application.Services.Social
         public NotificacionService(IGenericRepository<Notificacion> repository, IMapper mapper) : base(repository, mapper)
         {
             _notificacionRepository = repository;
-           
+        
         }
 
         public async Task EnviarNotificacionAsync(string origenId, string destinoId, TipoNotificacion tipo, string descripcion, int? publicacionId = null)

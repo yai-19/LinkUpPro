@@ -1,4 +1,4 @@
-using LinkUpPro.Core.Domain.Common.Enums.Social;
+using LinkUpPro.Core.Domain.Common.Enums;
 
 namespace LinkUpPro.Core.Application.Dtos.SolicitudAmistad
 {
