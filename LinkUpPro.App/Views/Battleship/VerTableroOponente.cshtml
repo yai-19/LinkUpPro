@@ -1,0 +1,96 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.TableroViewModel
+
+@{
+    ViewData["Title"] = "Tablero del Oponente";
+}
+
+<style>
+    .battleship-board {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 4px;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 1rem;
+        background: var(--surface-input);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .board-cell {
+        aspect-ratio: 1 / 1;
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+    }
+
+    .board-cell.hit {
+        background: var(--error);
+        border-color: var(--error);
+        color: white;
+    }
+
+    .board-cell.miss {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
+    }
+
+    .board-cell i {
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="perfil-wrapper">
+    <div class="perfil-header mb-4">
+        <div>
+            <h1 class="perfil-nombre m-0"><i class='bx bx-search-alt text-primary'></i> Tablero del Oponente</h1>
+            <p class="perfil-username m-0">Revisa cómo realizó los ataques tu oponente durante esta partida.</p>
+        </div>
+    </div>
+
+    <div class="linkup-card text-center">
+        <div class="battleship-board mb-4">
+            @for (int f = 0; f < 12; f++)
+            {
+                @for (int c = 0; c < 12; c++)
+                {
+                    var celda = Model.Celdas.FirstOrDefault(x => x.Fila == f && x.Columna == c);
+                    bool atacada = celda != null && celda.FueAtacada;
+                    bool acertado = celda != null && celda.AtaqueAcertado;
+
+                    string cellClass = "board-cell";
+                    string icon = "";
+
+                    if (atacada)
+                    {
+                        if (acertado)
+                        {
+                            cellClass += " hit";
+                            icon = "<i class='bx bxs-flame'></i>";
+                        }
+                        else
+                        {
+                            cellClass += " miss";
+                            icon = "<i class='bx bx-water'></i>";
+                        }
+                    }
+
+                    <div class="@cellClass">
+                        @Html.Raw(icon)
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="d-flex justify-content-center border-top pt-4" style="border-color: var(--border) !important;">
+            <a asp-action="Resultado" asp-route-partidaId="@Model.PartidaId" class="btn btn-secondary rounded-pill px-5 fw-bold">
+                <i class='bx bx-arrow-back'></i> Volver a Resultados
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.SeleccionAmigoViewModel
+
+@{
+    ViewData["Title"] = "Nueva Partida - Seleccionar Amigo";
+}
+
+<div class="perfil-wrapper">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div asp-validation-summary="All" class="mb-0 text-danger"></div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="perfil-header mb-4">
+        <div>
+            <h1 class="perfil-nombre m-0"><i class='bx bx-user-plus text-primary'></i> Iniciar Nueva Partida</h1>
+            <p class="perfil-username m-0">Selecciona un amigo disponible para retarlo a una partida de Battleship.</p>
+        </div>
+    </div>
+
+    <div class="linkup-card">
+        <form method="get" asp-action="SeleccionarAmigo" class="mb-4">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0 text-muted" style="border-color: var(--border);">
+                    <i class='bx bx-search'></i>
+                </span>
+                <input type="text" name="buscar" class="form-control border-start-0 ps-0" placeholder="Buscar amigo por nombre de usuario..." value="@Model.Buscar" style="background: transparent; color: var(--text); border-color: var(--border);" />
+                <button class="btn btn-outline-primary px-4" type="submit">Buscar</button>
+            </div>
+        </form>
+
+        <form method="post" asp-action="IniciarPartida">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Buscar" value="@Model.Buscar" />
+
+            @if (!Model.AmigosDisponibles.Any())
+            {
+                <div class="text-center text-muted py-5">
+                    <i class='bx bx-user-x fs-1 mb-2'></i>
+                    <p>No tienes amigos disponibles para retar o no coinciden con la búsqueda.</p>
+                </div>
+            }
+            else
+            {
+                <div class="sol-list mb-4">
+                    @foreach (var amigo in Model.AmigosDisponibles)
+                    {
+                        <label class="sol-card sol-card-selectable mb-2 w-100 d-flex align-items-center">
+                            <input type="radio" asp-for="AmigoSeleccionadoId" value="@amigo.Id" class="sol-radio me-3" required />
+                            <img src="@(amigo.Foto ?? "/img/default-avatar.png")" alt="Avatar de @amigo.Username" class="sol-avatar" onerror="this.src='/img/default-avatar.png'" />
+                            <div class="sol-info ms-3">
+                                <div class="sol-nombre">@amigo.Nombre @amigo.Apellidos</div>
+                                <div class="sol-username">@@@amigo.Username</div>
+                            </div>
+                        </label>
+                    }
+                </div>
+            }
+
+            <div class="d-flex justify-content-between mt-4 border-top pt-4" style="border-color: var(--border) !important;">
+                <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">
+                    <i class='bx bx-arrow-back'></i> Volver atrás
+                </a>
+                <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold" @(Model.AmigosDisponibles.Any() ? "" : "disabled")>
+                    <i class='bx bx-play'></i> Iniciar Partida
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

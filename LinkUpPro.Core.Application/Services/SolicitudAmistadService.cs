@@ -166,6 +166,9 @@ namespace LinkUpPro.Core.Application.Services
             var solicitud = await _solicitudRepo.GetByIdAsync(id);
             if (solicitud == null) return new();
 
+            if (solicitud.EmisorId != usuarioId && solicitud.ReceptorId != usuarioId)
+                return new();
+
             string otroId = solicitud.EmisorId == usuarioId ? solicitud.ReceptorId : solicitud.EmisorId;
 
             var amistadesA = await _amistadRepo.FindAsync(a => a.Estado == EstadoAmistad.Activa && (a.UsuarioUnoId == usuarioId || a.UsuarioDosId == usuarioId));

@@ -1,5 +1,192 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@using LinkUpPro.Core.Application.ViewModels.Social
+@using LinkUpPro.Core.Domain.Common.Enums.Social
+@using LinkUpPro.Core.Domain.Common.Enums
+@model PublicacionViewModel
+
 @{
+    ViewData["Title"] = "Crear Publicación";
+}
+
+<style>
+    .form-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 3rem 1rem;
+    }
+
+    .glass-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 600px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .glass-card h2 {
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        background: rgba(0,0,0,0.1);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 0.8rem 1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(0,0,0,0.2);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        outline: none;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 50px;
+        font-weight: 700;
+        width: 100%;
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+        font-size: 1.1rem;
+        margin-top: 1rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-cancel {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+
+    .btn-cancel:hover {
+        color: var(--error);
+    }
+
+    /* Ocultar dinámicamente inputs */
+    #divImagen, #divVideo {
+        transition: all 0.3s ease;
+    }
+</style>
+
+<div class="form-wrapper">
+    <div class="glass-card">
+        <h2>Crear Publicación</h2>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <div asp-validation-summary="All" class="text-danger mb-0"></div>
+            </div>
+        }
+
+        <form method="post" asp-action="Crear" enctype="multipart/form-data">
+            <div class="form-group">
+                <label asp-for="Contenido" class="form-label">¿Qué estás pensando?</label>
+                <textarea asp-for="Contenido" class="form-control" placeholder="Escribe aquí..."></textarea>
+                <span asp-validation-for="Contenido" class="text-danger small mt-1"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TipoContenido" class="form-label">Tipo de Multimedia</label>
+                <select asp-for="TipoContenido" class="form-select" id="selectTipoContenido" onchange="toggleMultimedia()">
+                    <option value="@TipoContenido.Imagen">Subir Imagen</option>
+                    <option value="@TipoContenido.VideoYouTube">Enlace de YouTube</option>
+                </select>
+                <span asp-validation-for="TipoContenido" class="text-danger small mt-1"></span>
+            </div>
+
+            <div class="form-group" id="divImagen">
+                <label asp-for="ImagenArchivo" class="form-label">Seleccionar Imagen</label>
+                <input asp-for="ImagenArchivo" type="file" class="form-control" accept="image/png, image/jpeg, image/jpg, image/webp" />
+                <span asp-validation-for="ImagenArchivo" class="text-danger small mt-1"></span>
+            </div>
+
+            <div class="form-group" id="divVideo" style="display:none;">
+                <label asp-for="EnlaceYouTube" class="form-label">Enlace del video de YouTube</label>
+                <input asp-for="EnlaceYouTube" type="url" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                <span asp-validation-for="EnlaceYouTube" class="text-danger small mt-1"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label asp-for="Privacidad" class="form-label">Privacidad</label>
+                    <select asp-for="Privacidad" class="form-select">
+                        <option value="@Privacidad.SoloAmigos">Solo Amigos</option>
+                        <option value="@Privacidad.SoloYo">Solo Yo</option>
+                    </select>
+                    <span asp-validation-for="Privacidad" class="text-danger small mt-1"></span>
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label class="form-label d-block">Comentarios</label>
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" asp-for="PermiteComentarios" checked style="transform: scale(1.3); margin-left:-2em; margin-right: 1em;">
+                        <label class="form-check-label" asp-for="PermiteComentarios">Permitir comentarios</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Publicar</button>
+            <a asp-action="Index" class="btn-cancel">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleMultimedia() {
+            var val = document.getElementById("selectTipoContenido").value;
+            // 0 es Imagen, 1 es VideoYouTube (asumiendo orden de Enums)
+            if (val === 'VideoYouTube' || val === '1') {
+                document.getElementById('divImagen').style.display = 'none';
+                document.getElementById('divVideo').style.display = 'block';
+                document.getElementById('ImagenArchivo').value = '';
+            } else {
+                document.getElementById('divImagen').style.display = 'block';
+                document.getElementById('divVideo').style.display = 'none';
+                document.getElementById('EnlaceYouTube').value = '';
+            }
+        }
+        
+        // Ejecutar al cargar por si hay validación fallida
+        window.onload = toggleMultimedia;
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

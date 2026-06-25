@@ -1,0 +1,146 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.ListadoPartidasViewModel
+
+@{
+    ViewData["Title"] = "Battleship - Partidas";
+}
+
+<div class="perfil-wrapper">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="perfil-header mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="perfil-nombre m-0"><i class='bx bx-target-lock text-primary'></i> Battleship</h1>
+            <p class="perfil-username m-0">Administra tus partidas activas y tu historial de guerra naval.</p>
+        </div>
+        <a asp-action="SeleccionarAmigo" class="btn-premium text-decoration-none">
+            <i class='bx bx-plus-circle'></i> Nueva Partida
+        </a>
+    </div>
+
+    <div class="linkup-card mb-4">
+        <h5 class="section-title"><i class='bx bx-play-circle'></i> Partidas Activas</h5>
+        @if (!Model.PartidasActivas.Any())
+        {
+            <div class="text-center text-muted py-4">
+                <i class='bx bx-ghost fs-1 mb-2'></i>
+                <p>No tienes partidas activas en este momento.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" style="color: var(--text);">
+                    <thead style="color: var(--text-muted);">
+                        <tr>
+                            <th>Oponente</th>
+                            <th>Iniciada el</th>
+                            <th>Duración (Horas)</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var partida in Model.PartidasActivas)
+                        {
+                            <tr>
+                                <td class="fw-bold">@partida.NombreUsuarioAmigo</td>
+                                <td>@partida.FechaInicio.ToString("g")</td>
+                                <td>@partida.HorasJugando hrs</td>
+                                <td class="text-end">
+                                    <a asp-action="SeleccionarBarco" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-primary rounded-pill px-3">
+                                        Entrar a Partida
+                                    </a>
+                                    <a asp-action="ConfirmarRendicion" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-danger rounded-pill px-3 ms-1">
+                                        Rendirse
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="linkup-card">
+        <h5 class="section-title"><i class='bx bx-history'></i> Historial de Partidas</h5>
+        <div class="row text-center mb-4 g-3">
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-primary bg-opacity-10 border border-primary border-opacity-25">
+                    <h3 class="fw-bold text-primary m-0">@Model.Historial.TotalJugadas</h3>
+                    <small class="text-muted text-uppercase fw-bold">Jugadas</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-success bg-opacity-10 border border-success border-opacity-25">
+                    <h3 class="fw-bold text-success m-0">@Model.Historial.TotalGanadas</h3>
+                    <small class="text-muted text-uppercase fw-bold">Ganadas</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded bg-danger bg-opacity-10 border border-danger border-opacity-25">
+                    <h3 class="fw-bold text-danger m-0">@Model.Historial.TotalPerdidas</h3>
+                    <small class="text-muted text-uppercase fw-bold">Perdidas</small>
+                </div>
+            </div>
+        </div>
+
+        @if (!Model.Historial.Partidas.Any())
+        {
+            <div class="text-center text-muted py-4">
+                <i class='bx bx-history fs-1 mb-2'></i>
+                <p>Aún no has finalizado ninguna partida.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" style="color: var(--text);">
+                    <thead style="color: var(--text-muted);">
+                        <tr>
+                            <th>Oponente</th>
+                            <th>Inicio</th>
+                            <th>Fin</th>
+                            <th>Duración</th>
+                            <th>Resultado</th>
+                            <th>Ganador</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Historial.Partidas)
+                        {
+                            <tr>
+                                <td class="fw-bold">@p.NombreUsuarioAmigo</td>
+                                <td>@p.FechaInicio.ToString("g")</td>
+                                <td>@(p.FechaFin?.ToString("g") ?? "N/A")</td>
+                                <td>@p.DuracionEnHoras hrs</td>
+                                <td>
+                                    @if (p.Gano)
+                                    {
+                                        <span class="badge bg-success">Victoria</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Derrota</span>
+                                    }
+                                </td>
+                                <td><span class="fw-bold">@p.NombreGanador</span></td>
+                                <td class="text-end">
+                                    <a asp-action="Resultado" asp-route-partidaId="@p.PartidaId" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        Ver Resultado
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

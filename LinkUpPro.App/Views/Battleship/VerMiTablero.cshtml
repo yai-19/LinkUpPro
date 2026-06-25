@@ -1,0 +1,105 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.TableroViewModel
+
+@{
+    ViewData["Title"] = "Ver Mi Tablero";
+}
+
+<style>
+    .battleship-board {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 4px;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 1rem;
+        background: var(--surface-input);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .board-cell {
+        aspect-ratio: 1 / 1;
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        color: var(--text-muted);
+    }
+
+    .board-cell.ship-intact {
+        background: var(--text-muted);
+        border-color: var(--text-muted);
+        color: white;
+    }
+
+    .board-cell.ship-hit {
+        background: var(--error);
+        border-color: var(--error);
+        color: white;
+    }
+
+    .board-cell.water-hit {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
+    }
+
+    .board-cell i {
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="perfil-wrapper">
+    <div class="perfil-header mb-4">
+        <div>
+            <h1 class="perfil-nombre m-0"><i class='bx bx-grid-alt text-info'></i> Mi Tablero de Flota</h1>
+            <p class="perfil-username m-0">Revisa la posición de tus barcos y el estado actual de los ataques de tu oponente.</p>
+        </div>
+    </div>
+
+    <div class="linkup-card text-center">
+        <div class="battleship-board mb-4">
+            @for (int f = 0; f < 12; f++)
+            {
+                @for (int c = 0; c < 12; c++)
+                {
+                    var celda = Model.Celdas.FirstOrDefault(x => x.Fila == f && x.Columna == c);
+                    bool tieneBarco = celda != null && celda.TieneBarco;
+                    bool fueAtacada = celda != null && celda.FueAtacada;
+
+                    string cellClass = "board-cell";
+                    string icon = "";
+
+                    if (tieneBarco && !fueAtacada)
+                    {
+                        cellClass += " ship-intact";
+                        icon = "<i class='bx bxs-ship'></i>";
+                    }
+                    else if (tieneBarco && fueAtacada)
+                    {
+                        cellClass += " ship-hit";
+                        icon = "<i class='bx bxs-flame'></i>";
+                    }
+                    else if (!tieneBarco && fueAtacada)
+                    {
+                        cellClass += " water-hit";
+                        icon = "<i class='bx bx-water'></i>";
+                    }
+
+                    <div class="@cellClass" title="Fila @f, Columna @c">
+                        @Html.Raw(icon)
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="d-flex justify-content-center border-top pt-4" style="border-color: var(--border) !important;">
+            <a asp-action="Atacar" asp-route-partidaId="@Model.PartidaId" class="btn btn-secondary rounded-pill px-5 fw-bold">
+                <i class='bx bx-arrow-back'></i> Volver al Ataque
+            </a>
+        </div>
+    </div>
+</div>

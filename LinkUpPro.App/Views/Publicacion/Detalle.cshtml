@@ -1,0 +1,224 @@
+@using LinkUpPro.Core.Application.Dtos.Social
+@using LinkUpPro.Core.Domain.Common.Enums.Social
+@using System.Security.Claims
+@inject LinkUpPro.Core.Application.Interfaces.IUsuarioService UsuarioService
+@model PublicacionFeedDto
+
+@{
+    ViewData["Title"] = "Detalle de Publicación";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var currentUserInfo = currentUserId != null ? await UsuarioService.ObtenerResumenAsync(currentUserId) : null;
+    var currentAvatar = currentUserInfo?.Foto ?? "/img/default-avatar.png";
+    var feed = Model;
+    var pub = feed.Publicacion;
+}
+
+<style>
+    .feed-container { max-width: 760px; margin: 0 auto; padding: 2rem 1rem; }
+    .post-card { background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 1.5rem; overflow: hidden; backdrop-filter: blur(20px); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .post-header { padding: 1.25rem; display: flex; align-items: flex-start; justify-content: space-between; }
+    .post-author-info { display: flex; align-items: center; gap: 1rem; }
+    .post-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+    .post-author-name { font-weight: 700; color: var(--text); margin: 0; font-size: 1.1rem; }
+    .post-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; }
+    .post-content { padding: 0 1.25rem 1.25rem; color: var(--text); font-size: 1.05rem; line-height: 1.6; }
+    .post-image { width: 100%; max-height: 500px; object-fit: cover; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .post-video { width: 100%; aspect-ratio: 16/9; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .post-actions { padding: 1rem 1.25rem; display: flex; gap: 1rem; border-top: 1px solid var(--border); }
+    .action-btn { background: transparent; border: none; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; font-weight: 600; padding: 0.5rem 1rem; border-radius: 50px; transition: all 0.2s ease; }
+    .action-btn:hover { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+    .action-btn.active-like { color: #10b981; }
+    .action-btn.active-dislike { color: #ef4444; }
+    .comments-section { padding: 1.25rem; background: rgba(0,0,0,0.02); }
+    .comment-item { display: flex; gap: 1rem; margin-bottom: 1.25rem; }
+    .comment-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .comment-bubble { background: var(--background); padding: 0.75rem 1rem; border-radius: 0 16px 16px 16px; border: 1px solid var(--border); }
+    .comment-author { font-weight: 600; font-size: 0.9rem; color: var(--text); margin-bottom: 0.25rem; }
+    .comment-text { font-size: 0.95rem; color: var(--text); margin: 0; }
+    .comment-meta { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; margin-left: 1rem; }
+    .comment-action { background: none; border: none; padding: 0; color: var(--text-muted); font-weight: 600; cursor: pointer; }
+    .comment-action:hover { color: var(--primary); text-decoration: underline; }
+    .reply-item { margin-left: 3rem; margin-top: 1rem; }
+    .comment-input { flex-grow: 1; border: 1px solid var(--border); border-radius: 50px; padding: 0.5rem 1rem; background: var(--background); color: var(--text); outline: none; }
+    .comment-input:focus { border-color: var(--primary); }
+    .comment-form { display: flex; gap: 0.75rem; align-items: center; }
+</style>
+
+<div class="feed-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0 fw-bold"><i class='bx bx-news text-primary'></i> Publicación</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4"><i class='bx bx-arrow-back'></i> Volver</a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger rounded-pill"><i class='bx bx-error-circle'></i> @TempData["Error"]</div>
+    }
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success rounded-pill"><i class='bx bx-check-circle'></i> @TempData["Exito"]</div>
+    }
+
+    <div class="post-card">
+        <div class="post-header">
+            <div class="post-author-info">
+                <img src="@(feed.FotoAutorUrl ?? "/img/default-avatar.png")" alt="Avatar" class="post-avatar" onerror="this.src='/img/default-avatar.png'" />
+                <div>
+                    <h3 class="post-author-name">@feed.NombreAutor</h3>
+                    <div class="post-meta">
+                        <span><i class='bx bx-time'></i> @pub.FechaCreacion.ToString("g")</span>
+                        <span><i class='bx bx-globe'></i> @pub.Privacidad</span>
+                        @if (pub.EstaEditada) { <span><i class='bx bx-edit-alt'></i> Editada</span> }
+                    </div>
+                </div>
+            </div>
+            @if (pub.UsuarioId == currentUserId)
+            {
+                <div class="dropdown">
+                    <button class="btn btn-link text-muted" type="button" data-bs-toggle="dropdown"><i class='bx bx-dots-vertical-rounded fs-4'></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><a class="dropdown-item" asp-action="Editar" asp-route-id="@pub.Id"><i class='bx bx-edit me-2'></i> Editar</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" asp-action="Eliminar" onsubmit="return confirm('¿Está seguro que desea eliminar esta publicación?');">
+                                <input type="hidden" name="id" value="@pub.Id" />
+                                <button type="submit" class="dropdown-item text-danger"><i class='bx bx-trash me-2'></i> Eliminar</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+        </div>
+
+        <div class="post-content">@pub.Contenido</div>
+
+        @if (pub.TipoContenido == TipoContenido.Imagen && !string.IsNullOrEmpty(pub.RutaImagen))
+        {
+            <img src="@pub.RutaImagen" alt="Imagen publicacion" class="post-image" />
+        }
+        else if (pub.TipoContenido == TipoContenido.VideoYouTube && !string.IsNullOrEmpty(pub.IdVideoYouTube))
+        {
+            <iframe class="post-video" src="https://www.youtube.com/embed/@pub.IdVideoYouTube" frameborder="0" allowfullscreen></iframe>
+        }
+
+        <div class="post-actions">
+            <form method="post" asp-action="Reaccionar" class="m-0">
+                <input type="hidden" name="PublicacionId" value="@pub.Id" />
+                <button type="submit" name="TipoReaccion" value="1" class="action-btn"><i class='bx bx-like fs-5'></i> @feed.TotalMeGusta Me gusta</button>
+            </form>
+            <form method="post" asp-action="Reaccionar" class="m-0">
+                <input type="hidden" name="PublicacionId" value="@pub.Id" />
+                <button type="submit" name="TipoReaccion" value="2" class="action-btn"><i class='bx bx-dislike fs-5'></i> @feed.TotalNoMeGusta No me gusta</button>
+            </form>
+            <button class="action-btn"><i class='bx bx-comment fs-5'></i> Comentarios</button>
+        </div>
+
+        <div class="comments-section">
+            @if (!pub.PermiteComentarios)
+            {
+                <div class="alert alert-secondary py-2 small mb-3"><i class='bx bx-info-circle'></i> Los comentarios están desactivados para esta publicación.</div>
+            }
+
+            @foreach (var comentarioNodo in feed.ComentariosRaiz)
+            {
+                var com = comentarioNodo.Comentario;
+                <div class="comment-item">
+                    <img src="@(comentarioNodo.FotoAutorUrl ?? "/img/default-avatar.png")" alt="Avatar" class="comment-avatar" onerror="this.src='/img/default-avatar.png'" />
+                    <div class="w-100">
+                        <div class="comment-bubble">
+                            <div class="comment-author">@comentarioNodo.NombreAutor</div>
+                            <p class="comment-text">@com.Contenido</p>
+                        </div>
+                        <div class="comment-meta">
+                            <span>@com.FechaCreacion.ToString("g")</span>
+                            @if (com.EstaEditado) { <span><i class='bx bx-edit-alt'></i> Editado</span> }
+
+                            @if (pub.PermiteComentarios)
+                            {
+                                <button type="button" class="comment-action" onclick="showReplyForm(@com.Id)">Responder</button>
+                            }
+
+                            @if (com.UsuarioId == currentUserId)
+                            {
+                                <form method="post" asp-action="EliminarComentario" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar el comentario?');">
+                                    <input type="hidden" name="id" value="@com.Id" />
+                                    <button type="submit" class="comment-action text-danger">Eliminar</button>
+                                </form>
+                            }
+                        </div>
+
+                        <div id="reply-form-@com.Id" style="display:none;" class="mt-2">
+                            <form method="post" asp-action="Responder" class="comment-form">
+                                <input type="hidden" name="ComentarioId" value="@com.Id" />
+                                <input type="text" name="Contenido" class="comment-input" placeholder="Escribe una respuesta..." required maxlength="500" />
+                                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Enviar</button>
+                            </form>
+                        </div>
+
+                        @foreach (var respuestaNodo in comentarioNodo.Respuestas)
+                        {
+                            var resp = respuestaNodo.Respuesta;
+                            <div class="comment-item reply-item">
+                                <img src="@(respuestaNodo.FotoAutorUrl ?? "/img/default-avatar.png")" alt="Avatar" class="comment-avatar" style="width:28px; height:28px;" onerror="this.src='/img/default-avatar.png'" />
+                                <div class="w-100">
+                                    <div class="comment-bubble">
+                                        <div class="comment-author">@respuestaNodo.NombreAutor</div>
+                                        <p class="comment-text">@resp.Contenido</p>
+                                    </div>
+                                    <div class="comment-meta">
+                                        <span>@resp.FechaCreacion.ToString("g")</span>
+                                        @if (resp.EstaEditada) { <span><i class='bx bx-edit-alt'></i> Editada</span> }
+
+                                        @if (pub.PermiteComentarios)
+                                        {
+                                            <button type="button" class="comment-action" onclick="showReplyForm('r'+@resp.Id)">Responder</button>
+                                        }
+
+                                        @if (resp.UsuarioId == currentUserId)
+                                        {
+                                            <form method="post" asp-action="EliminarRespuesta" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar?');">
+                                                <input type="hidden" name="id" value="@resp.Id" />
+                                                <button type="submit" class="comment-action text-danger">Eliminar</button>
+                                            </form>
+                                        }
+                                    </div>
+
+                                    <div id="reply-form-r@(resp.Id)" style="display:none;" class="mt-2">
+                                        <form method="post" asp-action="Responder" class="comment-form">
+                                            <input type="hidden" name="ComentarioId" value="@com.Id" />
+                                            <input type="hidden" name="RespuestaPadreId" value="@resp.Id" />
+                                            <input type="text" name="Contenido" class="comment-input" placeholder="Escribe una respuesta..." required maxlength="500" />
+                                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Enviar</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (pub.PermiteComentarios)
+            {
+                <form method="post" asp-action="Comentar" class="comment-form mt-3">
+                    <input type="hidden" name="PublicacionId" value="@pub.Id" />
+                    <img src="@currentAvatar" alt="Tu avatar" class="comment-avatar" onerror="this.src='/img/default-avatar.png'" />
+                    <input type="text" name="Contenido" class="comment-input" placeholder="Escribe un comentario..." required maxlength="500" />
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Comentar</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    function showReplyForm(id) {
+        var form = document.getElementById('reply-form-' + id);
+        if (form.style.display === 'none') {
+            form.style.display = 'block';
+            form.querySelector('input[name="Contenido"]').focus();
+        } else {
+            form.style.display = 'none';
+        }
+    }
+</script>

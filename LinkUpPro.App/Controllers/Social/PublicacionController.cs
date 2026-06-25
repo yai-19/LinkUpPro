@@ -1,4 +1,4 @@
-﻿using LinkUpPro.Core.Application.Interfaces.Social;
+using LinkUpPro.Core.Application.Interfaces.Social;
 using LinkUpPro.Core.Application.ViewModels.Social;
 using LinkUpPro.Core.Domain.Common.Enums.Social;
 using Microsoft.AspNetCore.Authorization;
@@ -48,6 +48,21 @@ namespace LinkUpPro.WebApp.Controllers.Social
 
             ViewBag.Filtros = filtros;
             return View(feed);
+        }
+
+        public async Task<IActionResult> Detalle(int id)
+        {
+            var filtro = new FeedFiltroViewModel { PublicacionIdFiltro = id };
+            var feed = await _publicacionService.ObtenerFeedDetalladoAsync(UsuarioActualId, filtro);
+            var publicacion = feed.FirstOrDefault();
+
+            if (publicacion == null)
+            {
+                TempData["Error"] = "La publicación no se encuentra disponible o no tienes permisos para verla.";
+                return RedirectToAction("Index");
+            }
+
+            return View(publicacion);
         }
 
 
@@ -313,24 +328,26 @@ namespace LinkUpPro.WebApp.Controllers.Social
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reaccionar(ReaccionViewModel model)
         {
+            var isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
             var resultado = await _reaccionService.RegistrarOActualizarAsync(model, UsuarioActualId);
-            if (resultado == null)
+
+            bool removed = resultado == null;
+
+            if (!removed)
             {
-                TempData["Error"] = "No fue posible registrar la reacción.";
-                return RedirectToAction(nameof(Index));
+                var publicacion = await _publicacionService.GetByIdAsync(model.PublicacionId);
+                if (publicacion != null)
+                {
+                    await _notificacionService.EnviarNotificacionAsync(
+                        UsuarioActualId,
+                        publicacion.UsuarioId,
+                        TipoNotificacion.Reaccion,
+                        $"reaccionó con {model.TipoReaccion} a tu publicación.",
+                        publicacion.Id);
+                }
             }
 
-            var publicacion = await _publicacionService.GetByIdAsync(model.PublicacionId);
-            if (publicacion != null)
-            {
-                await _notificacionService.EnviarNotificacionAsync(
-                    UsuarioActualId,
-                    publicacion.UsuarioId,
-                    TipoNotificacion.Reaccion,
-                    $"reaccionó con {model.TipoReaccion} a tu publicación.",
-                    publicacion.Id);
-            }
-
+            if (isAjax) return Json(new { success = true, removed = removed, type = model.TipoReaccion });
             return RedirectToAction(nameof(Index));
         }
 

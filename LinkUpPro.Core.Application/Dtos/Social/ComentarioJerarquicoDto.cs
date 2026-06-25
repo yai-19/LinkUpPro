@@ -1,4 +1,4 @@
-﻿
+
 
 namespace LinkUpPro.Core.Application.Dtos.Social
 {
@@ -6,6 +6,7 @@ namespace LinkUpPro.Core.Application.Dtos.Social
     {
         public ComentarioDto Comentario { get; set; } = null!;
         public string NombreAutor { get; set; } = null!;
+        public string? FotoAutorUrl { get; set; }
         public List<RespuestaJerarquicaDto> Respuestas { get; set; } = new();
     }
 }

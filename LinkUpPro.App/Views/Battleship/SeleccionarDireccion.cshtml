@@ -1,0 +1,66 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.SeleccionDireccionViewModel
+
+@{
+    ViewData["Title"] = "Seleccionar Dirección";
+}
+
+<div class="perfil-wrapper" style="max-width: 500px;">
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.MensajeError
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="perfil-header mb-4">
+        <div>
+            <h1 class="perfil-nombre m-0"><i class='bx bx-compass text-primary'></i> Dirección del Barco</h1>
+            <p class="perfil-username m-0">Selecciona hacia dónde se extenderá el barco a partir de la celda elegida.</p>
+        </div>
+    </div>
+
+    <div class="linkup-card">
+        <form method="post" asp-action="PosicionarBarco">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="PartidaId" />
+            <input type="hidden" asp-for="BarcoId" />
+            <input type="hidden" asp-for="FilaInicial" />
+            <input type="hidden" asp-for="ColumnaInicial" />
+            <input type="hidden" asp-for="TipoBarco" />
+            <input type="hidden" asp-for="TamanoBarco" />
+
+            <div class="mb-4 text-center">
+                <div class="d-inline-flex p-3 rounded bg-primary bg-opacity-10 border border-primary border-opacity-25 mb-3">
+                    <i class='bx bxs-ship fs-1 text-primary'></i>
+                </div>
+                <h5 class="fw-bold">Barco @Model.TipoBarco</h5>
+                <p class="text-muted">Posicionando desde Fila: @Model.FilaInicial, Col: @Model.ColumnaInicial</p>
+                <p class="text-muted small">Ocupará @Model.TamanoBarco celdas en total.</p>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted text-uppercase small">Dirección</label>
+                <select asp-for="DireccionSeleccionada" class="form-select form-select-lg" style="background: var(--surface-input); color: var(--text); border-color: var(--border);">
+                    <option value="Arriba">Hacia Arriba</option>
+                    <option value="Abajo">Hacia Abajo</option>
+                    <option value="Izquierda">Hacia la Izquierda</option>
+                    <option value="Derecha">Hacia la Derecha</option>
+                </select>
+                <span asp-validation-for="DireccionSeleccionada" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4 border-top pt-4" style="border-color: var(--border) !important;">
+                <a asp-action="SeleccionarCelda" 
+                   asp-route-partidaId="@Model.PartidaId" 
+                   asp-route-barcoId="@Model.BarcoId" 
+                   class="btn btn-secondary rounded-pill px-4">
+                    <i class='bx bx-arrow-back'></i> Cambiar Celda
+                </a>
+                <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold">
+                    <i class='bx bx-check'></i> Posicionar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

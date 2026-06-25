@@ -1,0 +1,135 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.ResultadoPartidaViewModel
+
+@{
+    ViewData["Title"] = "Resultado de la Partida";
+}
+
+<style>
+    .battleship-board {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 4px;
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 1rem;
+        background: var(--surface-input);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .board-cell {
+        aspect-ratio: 1 / 1;
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+    }
+
+    .board-cell.hit {
+        background: var(--error);
+        border-color: var(--error);
+        color: white;
+    }
+
+    .board-cell.miss {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
+    }
+
+    .board-cell i {
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="perfil-wrapper">
+    <div class="linkup-card text-center mb-4">
+        @if (Model.Gano)
+        {
+            <div class="py-4">
+                <i class='bx bxs-trophy text-warning' style="font-size: 5rem;"></i>
+                <h1 class="fw-bold text-warning mt-3">¡VICTORIA!</h1>
+                <p class="text-muted fs-5">Has hundido la flota enemiga y ganado la partida.</p>
+            </div>
+        }
+        else
+        {
+            <div class="py-4">
+                <i class='bx bxs-skull text-danger' style="font-size: 5rem;"></i>
+                <h1 class="fw-bold text-danger mt-3">DERROTA</h1>
+                <p class="text-muted fs-5">Tu flota ha sido hundida por completo.</p>
+            </div>
+        }
+
+        <div class="row g-3 text-start mt-2">
+            <div class="col-md-6">
+                <ul class="list-group">
+                    <li class="list-group-item bg-transparent" style="border-color: var(--border); color: var(--text);">
+                        <i class='bx bx-user text-muted me-2'></i> <strong>Ganador:</strong> @Model.NombreGanador
+                    </li>
+                    <li class="list-group-item bg-transparent" style="border-color: var(--border); color: var(--text);">
+                        <i class='bx bx-calendar text-muted me-2'></i> <strong>Inicio:</strong> @Model.FechaInicio.ToString("g")
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul class="list-group">
+                    <li class="list-group-item bg-transparent" style="border-color: var(--border); color: var(--text);">
+                        <i class='bx bx-time text-muted me-2'></i> <strong>Duración:</strong> @Model.DuracionEnHoras hrs
+                    </li>
+                    <li class="list-group-item bg-transparent" style="border-color: var(--border); color: var(--text);">
+                        <i class='bx bx-flag text-muted me-2'></i> <strong>Rendición/Abandono:</strong> @(Model.TerminoPorRendicion || Model.TerminoPorAbandono ? "Sí" : "No")
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="linkup-card text-center">
+        <h4 class="mb-4 fw-bold">Tu Tablero de Ataque Final</h4>
+        <div class="battleship-board mb-4">
+            @for (int f = 0; f < 12; f++)
+            {
+                @for (int c = 0; c < 12; c++)
+                {
+                    var celda = Model.TableroAtaquePropio.Celdas.FirstOrDefault(x => x.Fila == f && x.Columna == c);
+                    bool atacada = celda != null && celda.FueAtacada;
+                    bool acertado = celda != null && celda.AtaqueAcertado;
+
+                    string cellClass = "board-cell";
+                    string icon = "";
+
+                    if (atacada)
+                    {
+                        if (acertado)
+                        {
+                            cellClass += " hit";
+                            icon = "<i class='bx bxs-flame'></i>";
+                        }
+                        else
+                        {
+                            cellClass += " miss";
+                            icon = "<i class='bx bx-water'></i>";
+                        }
+                    }
+
+                    <div class="@cellClass">
+                        @Html.Raw(icon)
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="d-flex justify-content-between border-top pt-4" style="border-color: var(--border) !important;">
+            <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">
+                <i class='bx bx-arrow-back'></i> Volver atrás
+            </a>
+            <a asp-action="VerTableroOponente" asp-route-partidaId="@Model.PartidaId" class="btn btn-outline-primary rounded-pill px-4 fw-bold">
+                <i class='bx bx-search-alt'></i> Ver tablero del otro jugador
+            </a>
+        </div>
+    </div>
+</div>

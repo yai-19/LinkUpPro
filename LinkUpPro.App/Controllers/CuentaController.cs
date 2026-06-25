@@ -9,10 +9,12 @@ namespace LinkUpPro.App.Controllers
     public class CuentaController : Controller
     {
         private readonly ICuentaService _cuentaService;
+        private readonly IFileStorageService _fileStorageService;
 
-        public CuentaController(ICuentaService cuentaService)
+        public CuentaController(ICuentaService cuentaService, IFileStorageService fileStorageService)
         {
             _cuentaService = cuentaService;
+            _fileStorageService = fileStorageService;
         }
 
 
@@ -20,39 +22,7 @@ namespace LinkUpPro.App.Controllers
         private string ObtenerOrigen() =>
             $"{Request.Scheme}://{Request.Host}";
 
-        private static readonly string[] _extensionesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
 
-
-        private async Task<string?> GuardarFotoAsync(IFormFile? foto, RegistroViewModel modelo)
-        {
-            if (foto == null || foto.Length == 0)
-            {
-                ModelState.AddModelError("FotoPerfil", "La foto de perfil es requerida.");
-                return null;
-            }
-
-            var extension = Path.GetExtension(foto.FileName).ToLowerInvariant();
-            if (!_extensionesPermitidas.Contains(extension))
-            {
-                ModelState.AddModelError("FotoPerfil", "El archivo seleccionado no tiene un formato de imagen válido.");
-                return null;
-            }
-
-            if (foto.Length > 5 * 1024 * 1024)
-            {
-                ModelState.AddModelError("FotoPerfil", "La imagen seleccionada no puede superar los 5 MB.");
-                return null;
-            }
-
-            var nombreArchivo = $"{Guid.NewGuid()}{extension}";
-            var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", "perfiles");
-            Directory.CreateDirectory(carpeta);
-
-            using var stream = new FileStream(Path.Combine(carpeta, nombreArchivo), FileMode.Create);
-            await foto.CopyToAsync(stream);
-
-            return $"/img/perfiles/{nombreArchivo}";
-        }
 
 
 
@@ -93,7 +63,7 @@ namespace LinkUpPro.App.Controllers
                 return View("Acceso", authModelo);
             }
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Publicacion");
         }
 
 
@@ -129,9 +99,21 @@ namespace LinkUpPro.App.Controllers
                 return View("Acceso", authModelo);
             }
 
-            var fotoUrl = await GuardarFotoAsync(FotoPerfil, modelo);
-            if (!ModelState.IsValid)
+            string? fotoUrl = null;
+            if (FotoPerfil == null || FotoPerfil.Length == 0)
             {
+                ModelState.AddModelError("FotoPerfil", "La foto de perfil es requerida.");
+                authModelo.ActivePanel = "register";
+                return View("Acceso", authModelo);
+            }
+
+            try
+            {
+                fotoUrl = await _fileStorageService.SaveImageAsync(FotoPerfil, "perfiles");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("FotoPerfil", ex.Message);
                 authModelo.ActivePanel = "register";
                 return View("Acceso", authModelo);
             }

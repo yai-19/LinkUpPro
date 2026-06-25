@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using AutoMapper;
 using LinkUpPro.Core.Application.Dtos.Battleship;
 using LinkUpPro.Core.Application.Interfaces;
@@ -8,11 +9,6 @@ using LinkUpPro.Core.Domain.Common.Enums.Battleship;
 using LinkUpPro.Core.Domain.Exceptions.Battleship;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace LinkUpPro.App.Controllers
 {

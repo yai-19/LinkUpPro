@@ -11,10 +11,12 @@ namespace LinkUpPro.App.Controllers
     public class PerfilController : Controller
     {
         private readonly ICuentaService _cuentaService;
+        private readonly IFileStorageService _fileStorageService;
 
-        public PerfilController(ICuentaService cuentaService)
+        public PerfilController(ICuentaService cuentaService, IFileStorageService fileStorageService)
         {
             _cuentaService = cuentaService;
+            _fileStorageService = fileStorageService;
         }
 
 
@@ -22,34 +24,7 @@ namespace LinkUpPro.App.Controllers
         private string ObtenerUsuarioId() =>
             User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        private static readonly string[] _extensionesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
 
-
-        private async Task<(string? url, string? error)> GuardarFotoAsync(IFormFile foto)
-        {
-            var extension = Path.GetExtension(foto.FileName).ToLowerInvariant();
-
-            if (!_extensionesPermitidas.Contains(extension))
-                return (null, "El archivo seleccionado no tiene un formato de imagen válido.");
-
-            if (foto.Length > 5 * 1024 * 1024)
-                return (null, "La imagen seleccionada no puede superar los 5 MB.");
-
-            var nombreArchivo = $"{Guid.NewGuid()}{extension}";
-            var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", "perfiles");
-            Directory.CreateDirectory(carpeta);
-
-            try
-            {
-                using var stream = new FileStream(Path.Combine(carpeta, nombreArchivo), FileMode.Create);
-                await foto.CopyToAsync(stream);
-                return ($"/img/perfiles/{nombreArchivo}", null);
-            }
-            catch
-            {
-                return (null, "No fue posible actualizar la foto de perfil. Inténtelo nuevamente.");
-            }
-        }
 
 
 
@@ -96,42 +71,22 @@ namespace LinkUpPro.App.Controllers
             }
 
 
-            bool algunaCampo = !string.IsNullOrWhiteSpace(modelo.ContrasenaActual)
-                            || !string.IsNullOrWhiteSpace(modelo.NuevaContrasena)
-                            || !string.IsNullOrWhiteSpace(modelo.ConfirmarNuevaContrasena);
 
-            if (algunaCampo)
-            {
-                if (string.IsNullOrWhiteSpace(modelo.ContrasenaActual)
-                 || string.IsNullOrWhiteSpace(modelo.NuevaContrasena)
-                 || string.IsNullOrWhiteSpace(modelo.ConfirmarNuevaContrasena))
-                {
-                    ModelState.AddModelError(string.Empty,
-                        "Para cambiar su contraseña debe completar la contraseña actual, la nueva contraseña y su confirmación.");
-                    await RecargarSoloLectura(modelo);
-                    return View(modelo);
-                }
-
-                if (modelo.NuevaContrasena != modelo.ConfirmarNuevaContrasena)
-                {
-                    ModelState.AddModelError(string.Empty, "La nueva contraseña y su confirmación no coinciden.");
-                    await RecargarSoloLectura(modelo);
-                    return View(modelo);
-                }
-            }
 
 
             string? nuevaFotoUrl = null;
             if (FotoPerfil != null && FotoPerfil.Length > 0)
             {
-                var (url, error) = await GuardarFotoAsync(FotoPerfil);
-                if (error != null)
+                try
                 {
-                    ModelState.AddModelError(string.Empty, error);
+                    nuevaFotoUrl = await _fileStorageService.SaveImageAsync(FotoPerfil, "perfiles");
+                }
+                catch (Exception ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
                     await RecargarSoloLectura(modelo);
                     return View(modelo);
                 }
-                nuevaFotoUrl = url;
             }
 
 
@@ -157,7 +112,7 @@ namespace LinkUpPro.App.Controllers
 
 
                 if (nuevaFotoUrl != null)
-                    EliminarFotoLocal(nuevaFotoUrl);
+                    await _fileStorageService.DeleteImageAsync(nuevaFotoUrl);
 
                 await RecargarSoloLectura(modelo);
                 return View(modelo);
@@ -195,17 +150,6 @@ namespace LinkUpPro.App.Controllers
             modelo.ConfirmarNuevaContrasena = null;
         }
 
-        private static void EliminarFotoLocal(string urlRelativa)
-        {
-            try
-            {
-                var ruta = Path.Combine(
-                    Directory.GetCurrentDirectory(), "wwwroot",
-                    urlRelativa.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                if (System.IO.File.Exists(ruta)) System.IO.File.Delete(ruta);
 
-            }
-            catch { /* no es crítico */ }
-        }
     }
 }
