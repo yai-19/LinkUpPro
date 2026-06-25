@@ -27,10 +27,12 @@ namespace LinkUpPro.Infrastructure.Persistence.EntitiesConfigurations.Battleship
                 .IsRequired();
 
             builder.Property(p => p.Jugador1Id)
-                .IsRequired();
+                .IsRequired()
+                .HasMaxLength(450);
 
             builder.Property(p => p.Jugador2Id)
-                .IsRequired();
+                .IsRequired()
+                .HasMaxLength(450);
 
             builder.HasMany(p => p.Barcos)
                 .WithOne(b => b.Partida)

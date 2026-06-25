@@ -1,12 +1,19 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LinkUpPro.Core.Application.ViewModels.Battleship
 {
-    internal class ListadoPartidasViewModel
+    public class ListadoPartidasViewModel
     {
+        public List<PartidaActivaItemViewModel> PartidasActivas { get; set; } = new();
+        public HistorialPartidasViewModel Historial { get; set; } = new();
+    }
+
+    public class PartidaActivaItemViewModel
+    {
+        public int PartidaId { get; set; }
+        public string NombreUsuarioAmigo { get; set; } = string.Empty;
+        public DateTime FechaInicio { get; set; }
+        public double HorasJugando { get; set; }
     }
 }

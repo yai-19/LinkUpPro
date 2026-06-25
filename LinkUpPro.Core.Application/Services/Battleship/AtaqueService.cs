@@ -1,18 +1,22 @@
-﻿using System;
+using System;
 using System.Linq;
+using System.Threading.Tasks;
 using LinkUpPro.Core.Application.Interfaces.Battleship;
 using LinkUpPro.Core.Domain.Entities.Battleship;
 using LinkUpPro.Core.Domain.Common.Enums.Battleship;
 using LinkUpPro.Core.Domain.Exceptions.Battleship;
+using LinkUpPro.Core.Domain.Interfaces.Battleship;
 
 namespace LinkUpPro.Core.Application.Services.Battleship
 {
     public class AtaqueService : IAtaqueService
     {
+        private readonly IPartidaRepository _partidaRepository;
         private readonly ITurnoService _turnoService;
 
-        public AtaqueService(ITurnoService turnoService)
+        public AtaqueService(IPartidaRepository partidaRepository, ITurnoService turnoService)
         {
+            _partidaRepository = partidaRepository;
             _turnoService = turnoService;
         }
 
@@ -29,9 +33,7 @@ namespace LinkUpPro.Core.Application.Services.Battleship
             }
         }
 
-
         public bool BarcoHundido(Barco barco)
-
         {
             return barco.Posicionado
                    && barco.Posiciones.Count == barco.Tamano
@@ -44,8 +46,21 @@ namespace LinkUpPro.Core.Application.Services.Battleship
             return barcosDelJugador.Count == 5 && barcosDelJugador.All(BarcoHundido);
         }
 
-        public Ataque RegistrarAtaque(Partida partida, int numeroJugador, int fila, int columna)
+        public async Task RegistrarAtaqueAsync(int partidaId, string usuarioId, int fila, int columna)
         {
+            var partida = await _partidaRepository.ObtenerPorIdConBarcosYAtaquesAsync(partidaId);
+            if (partida == null)
+            {
+                throw new PartidaNoEncontradaException();
+            }
+
+            if (partida.Jugador1Id != usuarioId && partida.Jugador2Id != usuarioId)
+            {
+                throw new AccesoDenegadoException();
+            }
+
+            int numeroJugador = partida.Jugador1Id == usuarioId ? 1 : 2;
+
             _turnoService.ValidarTurno(partida, numeroJugador);
             ValidarCeldaNoAtacada(partida, numeroJugador, fila, columna);
 
@@ -86,7 +101,7 @@ namespace LinkUpPro.Core.Application.Services.Battleship
                 _turnoService.CambiarTurno(partida);
             }
 
-            return ataque;
+            await _partidaRepository.UpdateAsync(partida);
         }
     }
 }

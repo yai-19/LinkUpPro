@@ -1,12 +1,11 @@
-﻿using LinkUpPro.Core.Application.Dtos.Battleship;
-using LinkUpPro.Core.Domain.Entities.Battleship;
+using System.Threading.Tasks;
+using LinkUpPro.Core.Application.Dtos.Battleship;
 
 namespace LinkUpPro.Core.Application.Interfaces.Battleship
 {
     public interface ITableroService
     {
-        TableroDto ConstruirTableroPosicionamiento(Partida partida, int numeroJugador);
-
-        TableroDto ConstruirTableroAtaque(Partida partida, int numeroJugador);
+        Task<TableroDto> ConstruirTableroPosicionamientoAsync(int partidaId, string usuarioId);
+        Task<TableroDto> ConstruirTableroAtaqueAsync(int partidaId, string usuarioId);
     }
 }

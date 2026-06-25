@@ -1,4 +1,6 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
+using LinkUpPro.Core.Application.Dtos.Cuenta;
 
 namespace LinkUpPro.Core.Application.Dtos.Battleship
 {
@@ -6,8 +8,8 @@ namespace LinkUpPro.Core.Application.Dtos.Battleship
     {
         public int Id { get; set; }
 
-        public int Jugador1Id { get; set; }
-        public int Jugador2Id { get; set; }
+        public UsuarioBasicoDto Jugador1 { get; set; } = null!;
+        public UsuarioBasicoDto Jugador2 { get; set; } = null!;
 
         public string Estado { get; set; } = string.Empty;
 
@@ -23,5 +25,8 @@ namespace LinkUpPro.Core.Application.Dtos.Battleship
         public bool TerminoPorAbandono { get; set; }
 
         public double DuracionEnHoras { get; set; }
+
+        public List<BarcoDto> Barcos { get; set; } = new();
+        public List<AtaqueDto> Ataques { get; set; } = new();
     }
 }

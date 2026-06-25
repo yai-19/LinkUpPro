@@ -12,12 +12,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddAuditoriaSeguridadGlobal();
 builder.Services.AddCsrfGlobal();
 
-builder.Services.AddAuditoriaSeguridadGlobal();
-builder.Services.AddCsrfGlobal();
-
 builder.Services.AddSession(opt =>
 {
-    opt.IdleTimeout = TimeSpan.FromMinutes(60);
+    opt.IdleTimeout = TimeSpan.FromMinutes(30);
     opt.Cookie.HttpOnly = true;
 });
 

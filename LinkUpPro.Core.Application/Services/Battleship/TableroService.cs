@@ -1,23 +1,39 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using LinkUpPro.Core.Application.Dtos.Battleship;
 using LinkUpPro.Core.Application.Interfaces.Battleship;
 using LinkUpPro.Core.Domain.Common.Enums.Battleship;
-using LinkUpPro.Core.Domain.Entities.Battleship;
+using LinkUpPro.Core.Domain.Exceptions.Battleship;
+using LinkUpPro.Core.Domain.Interfaces.Battleship;
 
 namespace LinkUpPro.Core.Application.Services.Battleship
 {
     public class TableroService : ITableroService
     {
+        private readonly IPartidaRepository _partidaRepository;
         private readonly ITurnoService _turnoService;
 
-        public TableroService(ITurnoService turnoService)
+        public TableroService(IPartidaRepository partidaRepository, ITurnoService turnoService)
         {
+            _partidaRepository = partidaRepository;
             _turnoService = turnoService;
         }
 
-        public TableroDto ConstruirTableroPosicionamiento(Partida partida, int numeroJugador)
+        public async Task<TableroDto> ConstruirTableroPosicionamientoAsync(int partidaId, string usuarioId)
         {
+            var partida = await _partidaRepository.ObtenerPorIdConBarcosYAtaquesAsync(partidaId);
+            if (partida == null)
+            {
+                throw new PartidaNoEncontradaException();
+            }
+
+            if (partida.Jugador1Id != usuarioId && partida.Jugador2Id != usuarioId)
+            {
+                throw new AccesoDenegadoException();
+            }
+
+            int numeroJugador = partida.Jugador1Id == usuarioId ? 1 : 2;
             var celdas = new List<CeldaTableroDto>();
 
             var posicionesOcupadas = partida.Barcos
@@ -50,8 +66,20 @@ namespace LinkUpPro.Core.Application.Services.Battleship
             };
         }
 
-        public TableroDto ConstruirTableroAtaque(Partida partida, int numeroJugador)
+        public async Task<TableroDto> ConstruirTableroAtaqueAsync(int partidaId, string usuarioId)
         {
+            var partida = await _partidaRepository.ObtenerPorIdConBarcosYAtaquesAsync(partidaId);
+            if (partida == null)
+            {
+                throw new PartidaNoEncontradaException();
+            }
+
+            if (partida.Jugador1Id != usuarioId && partida.Jugador2Id != usuarioId)
+            {
+                throw new AccesoDenegadoException();
+            }
+
+            int numeroJugador = partida.Jugador1Id == usuarioId ? 1 : 2;
             var celdas = new List<CeldaTableroDto>();
 
             var ataquesDelJugador = partida.Ataques
