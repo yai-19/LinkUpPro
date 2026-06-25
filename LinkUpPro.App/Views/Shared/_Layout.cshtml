@@ -1,9 +1,12 @@
 @using Microsoft.AspNetCore.Identity
 @using LinkUpPro.Core.Application.Interfaces
+@using LinkUpPro.Core.Application.Interfaces.Social
 @inject ISolicitudAmistadService SolicitudService
+@inject INotificacionService NotificacionService
 @{
     Layout = null;
     int pendientesCount = 0;
+    int noLeidasCount = 0;
     string userPhoto = "/img/default-avatar.png";
     string userFirstName = "";
     string userLastName = "";
@@ -14,7 +17,10 @@
     {
         var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "";
         if (!string.IsNullOrEmpty(userId))
+        {
             pendientesCount = await SolicitudService.ContarPendientesRecibidosAsync(userId);
+            noLeidasCount = await NotificacionService.ContarNoLeidasAsync(userId);
+        }
 
         userPhoto = User.FindFirst("FotoPerfilURL")?.Value ?? "/img/default-avatar.png";
         userFirstName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? "";
@@ -361,10 +367,32 @@
 
 
             <nav class="sidebar-nav">
-                <a asp-controller="Home" asp-action="Index"
-                   class="sidebar-link @(currentController == "Home" ? "active" : "")">
+                <a asp-controller="Publicacion" asp-action="Index"
+                   class="sidebar-link @(currentController == "Publicacion" ? "active" : "")">
                     <i class='bx bx-home'></i>
                     <span>Inicio</span>
+                </a>
+
+                <a asp-controller="Amigos" asp-action="Index"
+                   class="sidebar-link @(currentController == "Amigos" ? "active" : "")">
+                    <i class='bx bx-group'></i>
+                    <span>Amigos</span>
+                </a>
+
+                <a asp-controller="Notificacion" asp-action="Index"
+                   class="sidebar-link @(currentController == "Notificacion" ? "active" : "")">
+                    <i class='bx bx-bell'></i>
+                    <span>Notificaciones</span>
+                    @if (noLeidasCount > 0)
+                    {
+                        <span class="sidebar-badge">@noLeidasCount</span>
+                    }
+                </a>
+
+                <a asp-controller="Battleship" asp-action="Index"
+                   class="sidebar-link @(currentController == "Battleship" ? "active" : "")">
+                    <i class='bx bx-target-lock'></i>
+                    <span>Battleship</span>
                 </a>
 
                 <a asp-controller="Perfil" asp-action="Index"
@@ -375,7 +403,7 @@
 
                 <a asp-controller="Solicitudes" asp-action="Index"
                    class="sidebar-link @(currentController == "Solicitudes" ? "active" : "")">
-                    <i class='bx bx-bell'></i>
+                    <i class='bx bx-user-plus'></i>
                     <span>Solicitudes</span>
                     @if (pendientesCount > 0)
                     {
@@ -454,6 +482,8 @@
         if (btnMobile) btnMobile.addEventListener('click', openSidebar);
         if (overlay) overlay.addEventListener('click', closeSidebar);
     </script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

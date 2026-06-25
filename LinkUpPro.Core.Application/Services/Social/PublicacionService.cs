@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LinkUpPro.Core.Application.Dtos.Social;
 using LinkUpPro.Core.Application.Interfaces;
 using LinkUpPro.Core.Application.Interfaces.Social;
@@ -89,7 +89,8 @@ namespace LinkUpPro.Core.Application.Services.Social
                     (!filtros.FechaHasta.HasValue || p.FechaCreacion <= filtros.FechaHasta.Value.AddDays(1).AddTicks(-1)) &&
                     (!filtros.EstadoEdicionFiltro.HasValue ||
                     (filtros.EstadoEdicionFiltro == 1 && p.EstaEditada) ||
-                    (filtros.EstadoEdicionFiltro == 2 && !p.EstaEditada)))
+                    (filtros.EstadoEdicionFiltro == 2 && !p.EstaEditada)) &&
+                    (!filtros.PublicacionIdFiltro.HasValue || p.Id == filtros.PublicacionIdFiltro.Value))
                 .ToList();
 
             var todosLosIds = publicacionesEntidades
@@ -133,7 +134,8 @@ namespace LinkUpPro.Core.Application.Services.Social
                         var comJerarquico = new ComentarioJerarquicoDto
                         {
                             Comentario = _mapper.Map<ComentarioDto>(com),
-                            NombreAutor = NombreDe(com.UsuarioId)
+                            NombreAutor = NombreDe(com.UsuarioId),
+                            FotoAutorUrl = FotoDe(com.UsuarioId)
                         };
 
                         if (com.Respuestas != null)
@@ -143,7 +145,8 @@ namespace LinkUpPro.Core.Application.Services.Social
                             var dictRespuestas = todasLasRespuestas.Select(r => new RespuestaJerarquicaDto
                             {
                                 Respuesta = _mapper.Map<RespuestaDto>(r),
-                                NombreAutor = NombreDe(r.UsuarioId)
+                                NombreAutor = NombreDe(r.UsuarioId),
+                                FotoAutorUrl = FotoDe(r.UsuarioId)
                             }).ToDictionary(r => r.Respuesta.Id);
 
                             foreach (var respNode in dictRespuestas.Values)

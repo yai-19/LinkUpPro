@@ -1,4 +1,4 @@
-﻿using LinkUpPro.Core.Application.Interfaces;
+using LinkUpPro.Core.Application.Interfaces;
 using Microsoft.AspNetCore.Http;
 
 namespace LinkUpPro.Infrastructure.Shared.Services
@@ -16,7 +16,20 @@ namespace LinkUpPro.Infrastructure.Shared.Services
             if (!_extensionesValidas.Contains(extension))
                 throw new ArgumentException("Formato de imagen no válido.");
 
-            var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", subfolder);
+            using (var reader = new BinaryReader(file.OpenReadStream()))
+            {
+                var headerBytes = reader.ReadBytes(4);
+                string hexHeader = BitConverter.ToString(headerBytes).Replace("-", "");
+
+                bool isValidFormat = hexHeader.StartsWith("FFD8FF") || // JPEG
+                                     hexHeader.StartsWith("89504E47") || // PNG
+                                     hexHeader.StartsWith("52494646");   // WEBP (RIFF)
+
+                if (!isValidFormat)
+                    throw new ArgumentException("Formato de imagen inválido o corrupto.");
+            }
+
+            var carpeta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", subfolder);
             if (!Directory.Exists(carpeta)) Directory.CreateDirectory(carpeta);
 
             var nombreUnico = $"{Guid.NewGuid()}{extension}";
@@ -27,7 +40,7 @@ namespace LinkUpPro.Infrastructure.Shared.Services
                 await file.CopyToAsync(stream);
             }
 
-            return $"/uploads/{subfolder}/{nombreUnico}";
+            return $"/img/{subfolder}/{nombreUnico}";
         }
 
         public Task DeleteImageAsync(string relativePath)

@@ -1,0 +1,121 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.SeleccionBarcoViewModel
+
+@{
+    ViewData["Title"] = "Posicionar Barcos";
+}
+
+<style>
+    .ship-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .ship-card {
+        background: var(--surface-input);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .ship-card:hover {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.05);
+    }
+
+    .ship-card input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--primary);
+    }
+
+    .ship-icon {
+        display: flex;
+        gap: 4px;
+    }
+
+    .ship-cell {
+        width: 30px;
+        height: 30px;
+        background: var(--primary);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .ship-info h5 {
+        margin: 0;
+        font-weight: 700;
+        color: var(--text);
+    }
+    
+    .ship-info p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+</style>
+
+<div class="perfil-wrapper">
+    <div class="perfil-header mb-4">
+        <div>
+            <h1 class="perfil-nombre m-0"><i class='bx bx-anchor text-primary'></i> Fase de Posicionamiento</h1>
+            <p class="perfil-username m-0">Selecciona el barco que deseas colocar en tu tablero de guerra.</p>
+        </div>
+    </div>
+
+    <div class="linkup-card">
+        @if (!Model.BarcosPendientes.Any())
+        {
+            <div class="text-center py-5">
+                <i class='bx bx-check-circle text-success fs-1 mb-3'></i>
+                <h3 class="fw-bold">¡Flota posicionada!</h3>
+                <p class="text-muted">Has posicionado todos tus barcos con éxito.</p>
+                <a asp-action="Atacar" asp-route-partidaId="@Model.PartidaId" class="btn btn-primary rounded-pill px-5 mt-3">
+                    Continuar al Tablero de Ataque <i class='bx bx-right-arrow-alt'></i>
+                </a>
+            </div>
+        }
+        else
+        {
+            <form method="get" asp-action="SeleccionarCelda">
+                <input type="hidden" name="partidaId" value="@Model.PartidaId" />
+
+                <div class="ship-list mb-4">
+                    @foreach (var barco in Model.BarcosPendientes)
+                    {
+                        <label class="ship-card">
+                            <input type="radio" name="barcoId" value="@barco.BarcoId" required />
+                            <div class="ship-icon">
+                                @for (int i = 0; i < barco.Tamano; i++)
+                                {
+                                    <div class="ship-cell"><i class='bx bxs-ship'></i></div>
+                                }
+                            </div>
+                            <div class="ship-info">
+                                <h5>Barco tipo @barco.Tipo</h5>
+                                <p>Ocupa @barco.Tamano posiciones</p>
+                            </div>
+                        </label>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between border-top pt-4" style="border-color: var(--border) !important;">
+                    <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">
+                        <i class='bx bx-home'></i> Ir al inicio
+                    </a>
+                    <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold">
+                        <i class='bx bx-map-pin'></i> Posicionar Barco
+                    </button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

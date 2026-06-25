@@ -1,4 +1,4 @@
-﻿using LinkUpPro.Core.Application.Interfaces.Social;
+using LinkUpPro.Core.Application.Interfaces.Social;
 using LinkUpPro.Core.Application.ViewModels.Social;
 using LinkUpPro.Core.Domain.Common.Enums;
 using LinkUpPro.Core.Domain.Common.Enums.Social;
@@ -87,8 +87,9 @@ namespace LinkUpPro.WebApp.Controllers.Social
                 amigoId, new FeedFiltroViewModel());
 
             var soloAmigos = publicacionesAmigo
-                .Where(f => f.Publicacion.Privacidad == Privacidad.SoloAmigos
-                    && !f.Publicacion.EstaEliminada)
+                .Where(f => f.Publicacion.UsuarioId == amigoId 
+                    && !f.Publicacion.EstaEliminada
+                    && f.Publicacion.Privacidad == Privacidad.SoloAmigos)
                 .ToList();
 
             ViewBag.AmigoId = amigoId;
@@ -227,9 +228,11 @@ namespace LinkUpPro.WebApp.Controllers.Social
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reaccionar(ReaccionViewModel model)
         {
+            var isAjax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
             var publicacion = await _publicacionService.GetByIdAsync(model.PublicacionId);
             if (publicacion == null)
             {
+                if (isAjax) return Json(new { success = false, message = "La publicación ya no se encuentra disponible." });
                 TempData["Error"] = "La publicación ya no se encuentra disponible.";
                 return RedirectToAction(nameof(Index));
             }
@@ -237,24 +240,25 @@ namespace LinkUpPro.WebApp.Controllers.Social
             var esAmigo = await _amistadService.ExisteAmistadActivaAsync(UsuarioActualId, publicacion.UsuarioId);
             if (!esAmigo)
             {
+                if (isAjax) return Json(new { success = false, message = "No posee permisos para interactuar con esta publicación." });
                 TempData["Error"] = "No posee permisos para interactuar con esta publicación.";
                 return RedirectToAction(nameof(Index));
             }
 
             var resultado = await _reaccionService.RegistrarOActualizarAsync(model, UsuarioActualId);
-            if (resultado == null)
+            bool removed = resultado == null;
+
+            if (!removed)
             {
-                TempData["Error"] = "No fue posible registrar la reacción.";
-                return RedirectToAction(nameof(Index));
+                await _notificacionService.EnviarNotificacionAsync(
+                    UsuarioActualId,
+                    publicacion.UsuarioId,
+                    TipoNotificacion.Reaccion,
+                    $"reaccionó con {model.TipoReaccion} a tu publicación.",
+                    publicacion.Id);
             }
 
-            await _notificacionService.EnviarNotificacionAsync(
-                UsuarioActualId,
-                publicacion.UsuarioId,
-                TipoNotificacion.Reaccion,
-                $"reaccionó con {model.TipoReaccion} a tu publicación.",
-                publicacion.Id);
-
+            if (isAjax) return Json(new { success = true, removed = removed, type = model.TipoReaccion });
             return RedirectToAction(nameof(Index));
         }
 

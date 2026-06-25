@@ -1,5 +1,388 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@using LinkUpPro.Core.Application.Dtos.Social
+@using LinkUpPro.Core.Domain.Common.Enums.Social
+@using System.Security.Claims
+@using LinkUpPro.Core.Application.Interfaces
+@model List<PublicacionFeedDto>
+@inject IUsuarioService UsuarioService
+
 @{
+    string amigoId = ViewBag.AmigoId;
+    var usuariosInfo = await UsuarioService.ObtenerResumenesAsync(new List<string> { amigoId });
+    var amigoInfo = usuariosInfo.ContainsKey(amigoId) ? usuariosInfo[amigoId] : null;
+
+    ViewData["Title"] = amigoInfo != null ? $"Perfil de {amigoInfo.Nombre}" : "Perfil de Amigo";
+    int amigosEnComunCount = ViewBag.AmigosEnComun ?? 0;
+    var amigosEnComunIds = ViewBag.AmigosEnComunLista as List<string> ?? new List<string>();
+    var dictAmigosEnComun = await UsuarioService.ObtenerResumenesAsync(amigosEnComunIds);
+    var amigosEnComunLista = dictAmigosEnComun.Select(kv => new AmigoResumenDto
+    {
+        UsuarioId = kv.Key,
+        NombreCompleto = kv.Value.Nombre,
+        NombreUsuario = kv.Value.Username,
+        FotoPerfilUrl = kv.Value.Foto
+    }).ToList();
+
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var currentUserInfo = currentUserId != null ? await UsuarioService.ObtenerResumenAsync(currentUserId) : null;
+    var currentAvatar = currentUserInfo?.Foto ?? "/img/default-avatar.png";
+
+    var esAmigo = ViewBag.EsAmigo ?? false;
+}
+
+<style>
+    .perfil-wrapper {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .perfil-header-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2.5rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .perfil-cover {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 120px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.2));
+        z-index: 0;
+    }
+
+    .perfil-avatar {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid var(--surface-card);
+        position: relative;
+        z-index: 1;
+        margin-top: 40px;
+        margin-bottom: 1rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .perfil-name {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text);
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .perfil-username {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .perfil-stats {
+        display: inline-block;
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        position: relative;
+        z-index: 1;
+        cursor: pointer;
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        transition: background 0.2s;
+    }
+
+    .perfil-stats:hover {
+        background: rgba(99, 102, 241, 0.2);
+    }
+
+    /* Reuse post styles */
+    .post-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        backdrop-filter: blur(20px);
+    }
+
+    .post-header { padding: 1.25rem; display: flex; align-items: flex-start; justify-content: space-between; }
+    .post-author-info { display: flex; align-items: center; gap: 1rem; }
+    .post-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+    .post-author-name { font-weight: 700; color: var(--text); margin: 0; font-size: 1.05rem; }
+    .post-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; }
+    .post-content { padding: 0 1.25rem 1.25rem; color: var(--text); font-size: 1rem; line-height: 1.6; white-space: pre-wrap; }
+    .post-media { width: 100%; max-height: 500px; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .post-media img { width: 100%; max-height: 500px; object-fit: contain; }
+    .post-media iframe { width: 100%; aspect-ratio: 16/9; border: none; }
+    .post-actions { padding: 1rem 1.25rem; border-top: 1px solid var(--border); display: flex; gap: 1rem; }
+    .action-btn { background: transparent; border: none; color: var(--text-muted); font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 50px; cursor: pointer; transition: all 0.2s ease; }
+    .action-btn:hover { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+    
+    .comments-section { padding: 1rem 1.25rem; background: rgba(0,0,0,0.02); border-top: 1px solid var(--border); }
+    .comment-item { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+    .comment-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .comment-bubble { background: var(--surface-card); padding: 0.75rem 1rem; border-radius: 16px; border-top-left-radius: 4px; border: 1px solid var(--border); flex: 1; }
+    .comment-author { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem; }
+    .comment-text { font-size: 0.95rem; color: var(--text); margin: 0; }
+    .comment-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: flex; gap: 0.75rem; }
+    .comment-action { background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; padding: 0; font-size: 0.75rem; }
+    .reply-item { margin-left: 3rem; margin-top: 0.5rem; }
+    .comment-form { display: flex; gap: 0.75rem; margin-top: 1rem; }
+    .comment-input { flex: 1; background: var(--surface-card); border: 1px solid var(--border); border-radius: 50px; padding: 0.6rem 1.25rem; color: var(--text); outline: none; }
+
+    /* Modal list of mutual friends */
+    .mutual-list-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .mutual-list-item:last-child { border-bottom: none; }
+</style>
+
+<div class="perfil-wrapper">
+    <div class="perfil-header-card">
+        <div class="perfil-cover"></div>
+        @if (amigoInfo != null)
+        {
+            <img src="@(amigoInfo.Foto ?? "/img/default-avatar.png")" class="perfil-avatar" onerror="this.src='/img/default-avatar.png'" />
+            <h1 class="perfil-name">@amigoInfo.Nombre</h1>
+            <div class="perfil-username">@@@amigoInfo.Username</div>
+        }
+        else
+        {
+            <img src="/img/default-avatar.png" class="perfil-avatar" />
+            <h1 class="perfil-name">Usuario Desconocido</h1>
+        }
+
+        <div class="perfil-stats" data-bs-toggle="modal" data-bs-target="#mutualFriendsModal">
+            <i class='bx bx-user-check'></i> @amigosEnComunCount amigos en común
+        </div>
+    </div>
+
+    <h4 class="mb-4 text-center fw-bold"><i class='bx bx-news text-primary'></i> Publicaciones Recientes</h4>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center text-muted my-5">
+            <i class='bx bx-book-content' style="font-size: 4rem; opacity: 0.5;"></i>
+            <p class="mt-3">Este usuario no ha realizado ninguna publicación o no están disponibles para ti.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var feed in Model)
+        {
+            var pub = feed.Publicacion;
+
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-author-info">
+                        <a href="@(pub.UsuarioId == currentUserId ? Url.Action("Index", "Perfil") : Url.Action("Perfil", "Amigos", new { amigoId = pub.UsuarioId }))" class="text-decoration-none d-flex align-items-center gap-3">
+                            <img src="@(feed.FotoAutorUrl ?? "/img/default-avatar.png")" class="post-avatar" onerror="this.src='/img/default-avatar.png'" />
+                            <div>
+                                <div class="post-author-name text-body">@feed.NombreAutor</div>
+                                <div class="post-meta text-muted">
+                                    <span>@pub.FechaCreacion.ToString("g")</span>
+                                    <i class='bx bx-group' title="Solo amigos"></i>
+                                    @if (pub.EstaEditada) { <i class='bx bxs-circle post-meta-dot'></i><span>Editada</span> }
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="post-content">
+                    @pub.Contenido
+                </div>
+
+                @if (pub.TipoContenido == TipoContenido.Imagen && !string.IsNullOrEmpty(pub.RutaImagen))
+                {
+                    <div class="post-media">
+                        <img src="@pub.RutaImagen" alt="Imagen" />
+                    </div>
+                }
+                else if (pub.TipoContenido == TipoContenido.VideoYouTube && !string.IsNullOrEmpty(pub.IdVideoYouTube))
+                {
+                    <div class="post-media">
+                        <iframe src="https://www.youtube.com/embed/@pub.IdVideoYouTube" allowfullscreen></iframe>
+                    </div>
+                }
+
+                <div class="post-actions">
+                    <form method="post" asp-controller="Publicacion" asp-action="Reaccionar" class="d-inline">
+                        <input type="hidden" name="PublicacionId" value="@pub.Id" />
+                        <input type="hidden" name="TipoReaccion" value="1" />
+                        <button type="submit" class="action-btn"><i class='bx bx-like'></i> Me gusta (@feed.TotalMeGusta)</button>
+                    </form>
+
+                    <form method="post" asp-controller="Publicacion" asp-action="Reaccionar" class="d-inline">
+                        <input type="hidden" name="PublicacionId" value="@pub.Id" />
+                        <input type="hidden" name="TipoReaccion" value="2" />
+                        <button type="submit" class="action-btn"><i class='bx bx-dislike'></i> No me gusta (@feed.TotalNoMeGusta)</button>
+                    </form>
+
+                    <button type="button" class="action-btn" onclick="toggleComments('comments-@pub.Id')">
+                        <i class='bx bx-comment'></i> Comentarios (@feed.ComentariosRaiz.Count)
+                    </button>
+                </div>
+
+                <div class="comments-section" id="comments-@pub.Id" style="display: none;">
+                    @if (!pub.PermiteComentarios)
+                    {
+                        <div class="alert alert-secondary py-2 small mb-3">
+                            <i class='bx bx-info-circle'></i> Los comentarios están desactivados.
+                        </div>
+                    }
+
+                    @foreach (var comentarioNodo in feed.ComentariosRaiz)
+                    {
+                        var com = comentarioNodo.Comentario;
+                        <div class="comment-item">
+                            <img src="@(comentarioNodo.FotoAutorUrl ?? "/img/default-avatar.png")" class="comment-avatar" onerror="this.src='/img/default-avatar.png'" />
+                            <div class="w-100">
+                                <div class="comment-bubble">
+                                    <div class="comment-author">@comentarioNodo.NombreAutor</div>
+                                    <p class="comment-text">@com.Contenido</p>
+                                </div>
+                                <div class="comment-meta">
+                                    <span>@com.FechaCreacion.ToString("g")</span>
+                                    @if (pub.PermiteComentarios)
+                                    {
+                                        <button type="button" class="comment-action" onclick="showReplyForm(@com.Id)">Responder</button>
+                                    }
+                                    @if (com.UsuarioId == currentUserId)
+                                    {
+                                        <form method="post" asp-controller="Publicacion" asp-action="EliminarComentario" class="d-inline" onsubmit="return confirm('¿Eliminar?');">
+                                            <input type="hidden" name="id" value="@com.Id" />
+                                            <button type="submit" class="comment-action text-danger">Eliminar</button>
+                                        </form>
+                                    }
+                                </div>
+                                
+                                <div id="reply-form-@com.Id" style="display:none;" class="mt-2">
+                                    <form method="post" asp-controller="Publicacion" asp-action="Responder" class="comment-form">
+                                        <input type="hidden" name="ComentarioId" value="@com.Id" />
+                                        <input type="text" name="Contenido" class="comment-input" placeholder="Responder..." required maxlength="500" />
+                                        <button type="submit" class="btn btn-sm btn-primary rounded-pill">Enviar</button>
+                                    </form>
+                                </div>
+
+                                @foreach (var respuestaNodo in comentarioNodo.Respuestas)
+                                {
+                                    var resp = respuestaNodo.Respuesta;
+                                    <div class="comment-item reply-item">
+                                        <img src="@(respuestaNodo.FotoAutorUrl ?? "/img/default-avatar.png")" class="comment-avatar" style="width:28px; height:28px;" onerror="this.src='/img/default-avatar.png'" />
+                                        <div class="w-100">
+                                            <div class="comment-bubble">
+                                                <div class="comment-author">@respuestaNodo.NombreAutor</div>
+                                                <p class="comment-text">@resp.Contenido</p>
+                                            </div>
+                                            <div class="comment-meta">
+                                                <span>@resp.FechaCreacion.ToString("g")</span>
+                                                @if (pub.PermiteComentarios)
+                                                {
+                                                    <button type="button" class="comment-action" onclick="showReplyForm('r'+@resp.Id)">Responder</button>
+                                                }
+                                                @if (resp.UsuarioId == currentUserId)
+                                                {
+                                                    <form method="post" asp-controller="Publicacion" asp-action="EliminarRespuesta" class="d-inline" onsubmit="return confirm('¿Eliminar?');">
+                                                        <input type="hidden" name="id" value="@resp.Id" />
+                                                        <button type="submit" class="comment-action text-danger">Eliminar</button>
+                                                    </form>
+                                                }
+                                            </div>
+                                            <div id="reply-form-r@(resp.Id)" style="display:none;" class="mt-2">
+                                                <form method="post" asp-controller="Publicacion" asp-action="Responder" class="comment-form">
+                                                    <input type="hidden" name="ComentarioId" value="@com.Id" />
+                                                    <input type="hidden" name="RespuestaPadreId" value="@resp.Id" />
+                                                    <input type="text" name="Contenido" class="comment-input" placeholder="Responder..." required maxlength="500" />
+                                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill">Enviar</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (pub.PermiteComentarios)
+                    {
+                        <form method="post" asp-controller="Publicacion" asp-action="Comentar" class="comment-form mt-3">
+                            <input type="hidden" name="PublicacionId" value="@pub.Id" />
+                            <img src="@currentAvatar" class="comment-avatar" onerror="this.src='/img/default-avatar.png'" />
+                            <input type="text" name="Contenido" class="comment-input" placeholder="Escribe un comentario..." required maxlength="500" />
+                            <button type="submit" class="btn btn-primary rounded-pill px-4">Comentar</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Modal Amigos en Común -->
+<div class="modal fade" id="mutualFriendsModal" tabindex="-1" aria-labelledby="mutualFriendsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: var(--surface-card); color: var(--text); border: 1px solid var(--border); backdrop-filter: blur(20px);">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title fw-bold" id="mutualFriendsModalLabel">Amigos en Común</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                @if (amigosEnComunLista.Any())
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var mut in amigosEnComunLista)
+                        {
+                            <a asp-controller="Amigos" asp-action="Perfil" asp-route-amigoId="@mut.UsuarioId" class="mutual-list-item text-decoration-none">
+                                <img src="@(mut.FotoPerfilUrl ?? "/img/default-avatar.png")" alt="Avatar" class="post-avatar" style="width:40px; height:40px;" />
+                                <div>
+                                    <div class="fw-bold text-body">@mut.NombreCompleto</div>
+                                    <div class="small text-muted">@@@mut.NombreUsuario</div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="p-4 text-center text-muted">
+                        No tienen amigos en común.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleComments(id) {
+            var el = document.getElementById(id);
+            el.style.display = el.style.display === "none" ? "block" : "none";
+        }
+        function showReplyForm(id) {
+            var el = document.getElementById('reply-form-' + id);
+            if (el.style.display === "none") {
+                el.style.display = "block";
+                el.querySelector('input[type="text"]').focus();
+            } else {
+                el.style.display = "none";
+            }
+        }
+    </script>
 }

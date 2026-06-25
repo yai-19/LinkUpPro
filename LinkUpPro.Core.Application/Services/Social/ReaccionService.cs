@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LinkUpPro.Core.Application.Dtos.Social;
 using LinkUpPro.Core.Application.Interfaces.Social;
 using LinkUpPro.Core.Application.ViewModels.Social;
@@ -26,6 +26,11 @@ namespace LinkUpPro.Core.Application.Services.Social
 
             if (existente != null)
             {
+                if (existente.TipoReaccion == model.TipoReaccion)
+                {
+                    await _reaccionRepository.DeleteAsync(existente);
+                    return null;
+                }
                 existente.TipoReaccion = model.TipoReaccion;
                 await _reaccionRepository.UpdateAsync(existente);
                 return _mapper.Map<ReaccionDto>(existente);

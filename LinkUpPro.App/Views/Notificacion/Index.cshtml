@@ -1,5 +1,243 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@using LinkUpPro.Core.Application.Dtos.Social
+@using LinkUpPro.Core.Domain.Common.Enums.Social
+@using LinkUpPro.Core.Application.Interfaces
+@model List<NotificacionDto>
+@inject IUsuarioService UsuarioService
+
 @{
+    ViewData["Title"] = "Notificaciones";
+    
+    var originIds = Model.Select(n => n.UsuarioOrigenId).Distinct().ToList();
+    var originUsersInfo = await UsuarioService.ObtenerResumenesAsync(originIds);
 }
+
+<style>
+    .notif-wrapper {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .notif-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .notif-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text);
+        margin: 0;
+    }
+
+    .btn-mark-all {
+        background: transparent;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-mark-all:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .notif-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        margin-bottom: 1rem;
+        padding: 1.25rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        backdrop-filter: blur(20px);
+        transition: transform 0.2s, box-shadow 0.2s;
+        position: relative;
+    }
+
+    .notif-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .notif-card.unread {
+        background: rgba(99, 102, 241, 0.05);
+        border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .notif-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .notif-content-wrapper {
+        flex: 1;
+    }
+
+    .notif-text {
+        font-size: 1rem;
+        color: var(--text);
+        margin-bottom: 0.25rem;
+    }
+
+    .notif-text strong {
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .notif-time {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .notif-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.25rem;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+    .btn-icon:hover {
+        color: var(--primary);
+    }
+
+    .btn-view-post {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+        border: none;
+        padding: 0.3rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-view-post:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .notif-icon {
+        position: absolute;
+        bottom: 15px;
+        left: 45px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.8rem;
+        border: 2px solid var(--surface-card);
+    }
+
+    .icon-like { background: var(--primary); }
+    .icon-comment { background: var(--secondary); }
+    .icon-friend { background: var(--success); }
+</style>
+
+<div class="notif-wrapper">
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Exito"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="notif-header">
+        <h1 class="notif-title">Notificaciones</h1>
+        @if (Model.Any(n => !n.EstaLeida))
+        {
+            <form method="post" asp-action="MarcarTodasComoLeidas" class="m-0">
+                <button type="submit" class="btn-mark-all">Marcar todas como leídas</button>
+            </form>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center text-muted my-5">
+            <i class='bx bx-bell' style="font-size: 4rem; opacity: 0.5;"></i>
+            <p class="mt-3">No tienes notificaciones en este momento.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var notif in Model)
+        {
+            var userInfo = originUsersInfo.ContainsKey(notif.UsuarioOrigenId) ? originUsersInfo[notif.UsuarioOrigenId] : null;
+            var originName = userInfo?.Nombre ?? "Alguien";
+            var originPhoto = userInfo?.Foto ?? "/img/default-avatar.png";
+
+            <div class="notif-card @(!notif.EstaLeida ? "unread" : "")">
+                <img src="@originPhoto" alt="Avatar" class="notif-avatar" onerror="this.src='/img/default-avatar.png'" />
+                
+                @if (notif.TipoNotificacion == TipoNotificacion.Comentario || notif.TipoNotificacion == TipoNotificacion.Respuesta)
+                {
+                    <div class="notif-icon icon-comment"><i class='bx bx-message-rounded-dots'></i></div>
+                }
+                else if (notif.TipoNotificacion == TipoNotificacion.Reaccion)
+                {
+                    <div class="notif-icon icon-like"><i class='bx bx-like'></i></div>
+                }
+                else
+                {
+                    <div class="notif-icon icon-friend"><i class='bx bx-user'></i></div>
+                }
+
+                <div class="notif-content-wrapper">
+                    <div class="notif-text">
+                        <strong>@originName</strong> @notif.Descripcion
+                    </div>
+                    <div class="notif-time">@notif.FechaCreacion.ToString("g")</div>
+                </div>
+
+                <div class="notif-actions">
+                    @if (notif.PublicacionId.HasValue)
+                    {
+                        <form method="post" asp-action="IrAContenido" class="d-inline">
+                            <input type="hidden" name="id" value="@notif.Id" />
+                            <button type="submit" class="btn-view-post">Ver publicación</button>
+                        </form>
+                    }
+
+                    @if (!notif.EstaLeida)
+                    {
+                        <form method="post" asp-action="MarcarComoLeida" class="d-inline" title="Marcar como leída">
+                            <input type="hidden" name="id" value="@notif.Id" />
+                            <button type="submit" class="btn-icon"><i class='bx bx-check-circle'></i></button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

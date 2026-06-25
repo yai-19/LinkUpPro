@@ -1,4 +1,4 @@
-﻿using LinkUpPro.Core.Application.Interfaces.Social;
+using LinkUpPro.Core.Application.Interfaces.Social;
 using LinkUpPro.Core.Application.Services.Social;
 using LinkUpPro.Core.Domain.Common.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -85,7 +85,7 @@ namespace LinkUpPro.WebApp.Controllers.Social
                     }
                 }
 
-                return RedirectToAction("Index", "Publicacion");
+                return RedirectToAction("Detalle", "Publicacion", new { id = notificacion.PublicacionId.Value });
             }
 
             return RedirectToAction(nameof(Index));

@@ -1,0 +1,163 @@
+@model LinkUpPro.Core.Application.ViewModels.Battleship.AtaqueViewModel
+
+@{
+    ViewData["Title"] = "Tablero de Ataque";
+}
+
+<style>
+    .battleship-board {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 4px;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 1rem;
+        background: var(--surface-input);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+    }
+
+    .board-cell {
+        aspect-ratio: 1 / 1;
+        background: var(--surface-card);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        color: var(--text-muted);
+    }
+
+    .board-cell.interactive:hover {
+        background: rgba(99, 102, 241, 0.2);
+        border-color: var(--primary);
+        transform: scale(1.1);
+        z-index: 10;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .board-cell.hit {
+        background: var(--error) !important;
+        border-color: var(--error) !important;
+        color: white;
+        cursor: not-allowed;
+    }
+
+    .board-cell.miss {
+        background: var(--success) !important;
+        border-color: var(--success) !important;
+        color: white;
+        cursor: not-allowed;
+    }
+
+    .board-cell.not-interactive {
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+
+    .board-cell i {
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="perfil-wrapper">
+    <div class="perfil-header mb-4">
+        <div>
+            <h1 class="perfil-nombre m-0"><i class='bx bx-crosshair text-danger'></i> Tablero de Ataque</h1>
+            <p class="perfil-username m-0">Atacando a: <strong>@Model.NombreUsuarioOponente</strong></p>
+        </div>
+        <div>
+            <a asp-action="Atacar" asp-route-partidaId="@Model.PartidaId" class="btn btn-outline-primary rounded-pill px-4">
+                <i class='bx bx-refresh'></i> Refrescar Pantalla
+            </a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.TableroAtaque.MensajeEstado))
+    {
+        <div class="alert alert-info text-center fw-bold py-3 mb-4" style="border-radius: 12px;">
+            @if (Model.TableroAtaque.MensajeEstado.Contains("Es tu turno"))
+            {
+                <i class='bx bxs-bell-ring fs-4 align-middle me-2'></i>
+            }
+            else
+            {
+                <i class='bx bx-time-five fs-4 align-middle me-2'></i>
+            }
+            @Model.TableroAtaque.MensajeEstado
+        </div>
+    }
+
+    <div class="linkup-card text-center">
+        <div class="battleship-board mb-4">
+            @for (int f = 0; f < 12; f++)
+            {
+                @for (int c = 0; c < 12; c++)
+                {
+                    var celda = Model.TableroAtaque.Celdas.FirstOrDefault(x => x.Fila == f && x.Columna == c);
+                    bool atacada = celda != null && celda.FueAtacada;
+                    bool acertado = celda != null && celda.AtaqueAcertado;
+
+                    string cellClass = "board-cell";
+                    string icon = "<i class='bx bx-target-lock' style='opacity: 0.2;'></i>";
+
+                    if (atacada)
+                    {
+                        if (acertado)
+                        {
+                            cellClass += " hit not-interactive";
+                            icon = "<i class='bx bxs-flame'></i>";
+                        }
+                        else
+                        {
+                            cellClass += " miss not-interactive";
+                            icon = "<i class='bx bx-water'></i>";
+                        }
+                    }
+                    else if (Model.TableroAtaque.PermiteInteraccion)
+                    {
+                        cellClass += " interactive";
+                    }
+                    else
+                    {
+                        cellClass += " not-interactive";
+                    }
+
+                    if (!atacada && Model.TableroAtaque.PermiteInteraccion)
+                    {
+                        <form method="post" asp-action="RegistrarAtaque" class="m-0 p-0" style="display: contents;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="partidaId" value="@Model.PartidaId" />
+                            <input type="hidden" name="fila" value="@f" />
+                            <input type="hidden" name="columna" value="@c" />
+                            <button type="submit" class="@cellClass border-0" title="Atacar Fila @f, Columna @c">
+                                @Html.Raw(icon)
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="@cellClass" title="Fila @f, Columna @c @(atacada ? (acertado ? "(Acertado)" : "(Fallado)") : "")">
+                            @Html.Raw(icon)
+                        </div>
+                    }
+                }
+            }
+        </div>
+
+        <div class="d-flex justify-content-between border-top pt-4 mt-4" style="border-color: var(--border) !important;">
+            <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">
+                <i class='bx bx-arrow-back'></i> Volver atrás
+            </a>
+            <a asp-action="VerMiTablero" asp-route-partidaId="@Model.PartidaId" class="btn btn-outline-info rounded-pill px-4">
+                <i class='bx bx-grid-alt'></i> Ver Mi Tablero
+            </a>
+            <a asp-action="ConfirmarRendicion" asp-route-partidaId="@Model.PartidaId" class="btn btn-danger rounded-pill px-4 fw-bold">
+                <i class='bx bx-flag'></i> Rendirse
+            </a>
+        </div>
+    </div>
+</div>

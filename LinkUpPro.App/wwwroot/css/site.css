@@ -1,67 +1,80 @@
-
-:root {
-    
-    --bg-main: #0c0c1d;
-    --bg-gradient: linear-gradient(135deg, #0c0c1d 0%, #1a1a2e 50%, #16213e 100%);
-    --primary: #818cf8;
-    --primary-dark: #6366f1;
-    --surface: #1e1e2e;
-    --surface-card: rgba(30, 30, 50, 0.85);
-    --surface-input: #1a1a2e;
-    --text: #e2e8f0;
-    --text-muted: #94a3b8;
-    --border: rgba(99, 102, 241, 0.15);
-    --error: #f87171;
-    --success: #34d399;
-    --warning: #fbbf24;
-    --radius: 14px;
-    --shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-
-    
-    --auth-form-bg: #0f0f23;
-    --auth-form-text: #e2e8f0;
-    --auth-form-muted: #7c85a6;
-    --auth-input-border: rgba(148, 163, 184, 0.25);
-    --auth-file-bg: rgba(99, 102, 241, 0.05);
-    --auth-overlay-bg: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
-    --auth-overlay-bg-solid: #6366f1;
-    --auth-overlay-text: #ffffff;
-    --auth-overlay-muted: rgba(255, 255, 255, 0.75);
-    --auth-btn-bg: linear-gradient(135deg, #818cf8, #6366f1);
-    --auth-btn-text: #ffffff;
-    --auth-btn-shadow: rgba(99, 102, 241, 0.35);
-}
-
-[data-theme="light"] {
-    
-    --bg-main: #f0f2f5;
-    --bg-gradient: linear-gradient(135deg, #e8ecf1 0%, #f0f2f5 50%, #e3e7ec 100%);
-    --primary: #6366f1;
-    --primary-dark: #4f46e5;
+:root, [data-theme="light"] {
+    --bg-main: hsl(210, 33%, 98%);
+    --bg-gradient: linear-gradient(135deg, hsl(210, 33%, 98%) 0%, hsl(210, 30%, 95%) 50%, hsl(210, 25%, 90%) 100%);
+    --surface-card: rgba(255, 255, 255, 0.85);
+    --primary: hsl(230, 85%, 60%);
+    --primary-dark: hsl(230, 85%, 55%);
+    --primary-hover: hsl(230, 85%, 55%);
     --surface: #ffffff;
-    --surface-card: rgba(255, 255, 255, 0.9);
     --surface-input: #f8fafc;
-    --text: #1e293b;
-    --text-muted: #64748b;
-    --border: rgba(100, 116, 139, 0.15);
-    --error: #dc2626;
-    --success: #16a34a;
+    --text: hsl(220, 30%, 15%);
+    --text-muted: hsl(220, 15%, 45%);
+    --border: hsl(220, 20%, 90%);
+    --error: hsl(348, 83%, 55%);
+    --success: hsl(145, 63%, 42%);
     --warning: #d97706;
-    --shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --radius: 16px;
 
-    
     --auth-form-bg: #ffffff;
     --auth-form-text: #1e293b;
     --auth-form-muted: #94a3b8;
     --auth-input-border: rgba(100, 116, 139, 0.25);
     --auth-file-bg: rgba(99, 102, 241, 0.04);
-    --auth-overlay-bg: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #8b5cf6 100%);
-    --auth-overlay-bg-solid: #4f46e5;
+    --auth-overlay-bg: linear-gradient(135deg, hsl(230, 85%, 60%) 0%, hsl(250, 85%, 65%) 100%);
+    --auth-overlay-bg-solid: hsl(230, 85%, 60%);
     --auth-overlay-text: #ffffff;
     --auth-overlay-muted: rgba(255, 255, 255, 0.8);
-    --auth-btn-bg: linear-gradient(135deg, #6366f1, #4f46e5);
+    --auth-btn-bg: linear-gradient(135deg, hsl(230, 85%, 60%), hsl(250, 85%, 65%));
     --auth-btn-text: #ffffff;
     --auth-btn-shadow: rgba(79, 70, 229, 0.3);
+}
+
+[data-theme="dark"] {
+    --bg-main: hsl(225, 25%, 9%);
+    --bg-gradient: linear-gradient(135deg, hsl(225, 25%, 9%) 0%, hsl(225, 20%, 12%) 50%, hsl(225, 15%, 15%) 100%);
+    --surface-card: rgba(30, 33, 40, 0.75);
+    --primary: hsl(230, 90%, 65%);
+    --primary-dark: hsl(230, 90%, 60%);
+    --primary-hover: hsl(230, 90%, 60%);
+    --surface: #1e1e2e;
+    --surface-input: #1a1a2e;
+    --text: hsl(220, 20%, 95%);
+    --text-muted: hsl(220, 15%, 65%);
+    --border: hsl(220, 20%, 20%);
+    --error: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --radius: 16px;
+
+    --auth-form-bg: #0f0f23;
+    --auth-form-text: #e2e8f0;
+    --auth-form-muted: #7c85a6;
+    --auth-input-border: rgba(148, 163, 184, 0.25);
+    --auth-file-bg: rgba(99, 102, 241, 0.05);
+    --auth-overlay-bg: linear-gradient(135deg, hsl(230, 90%, 65%) 0%, hsl(250, 90%, 70%) 100%);
+    --auth-overlay-bg-solid: hsl(230, 90%, 65%);
+    --auth-overlay-text: #ffffff;
+    --auth-overlay-muted: rgba(255, 255, 255, 0.75);
+    --auth-btn-bg: linear-gradient(135deg, hsl(230, 90%, 65%), hsl(250, 90%, 70%));
+    --auth-btn-text: #ffffff;
+    --auth-btn-shadow: rgba(99, 102, 241, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg-main: hsl(225, 25%, 9%);
+        --surface-card: rgba(30, 33, 40, 0.75);
+        --primary: hsl(230, 90%, 65%);
+        --text: hsl(220, 20%, 95%);
+        --text-muted: hsl(220, 15%, 65%);
+        --border: hsl(220, 20%, 20%);
+    }
 }
 
 
@@ -72,6 +85,45 @@ body {
     color: var(--text);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Clases Premium para Tarjetas y Contenedores */
+.linkup-card {
+    background: var(--surface-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+
+.linkup-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Botones con Micro-animaciones */
+.btn-premium {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-premium:hover {
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+}
+
+.btn-premium:active {
+    transform: scale(0.97);
 }
 
 
@@ -986,3 +1038,43 @@ body {
     .split-side-dark p { max-width: 100%; margin: 0 auto; }
     .split-side-form { padding: 2rem 1rem; }
 }
+
+/* --- Custom Form Controls para Filtros y Formularios Profesionales (Aplica en Dark Mode y Light Mode) --- */
+.form-control, .form-select {
+    background-color: var(--background) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--background) !important;
+    color: var(--text) !important;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25);
+    outline: 0;
+}
+
+/* Modo oscuro dropdown text visibility (Punto 4) */
+select option {
+    background-color: var(--surface-card);
+    color: var(--text);
+}
+
+/* Boton primario (Buscar) y secundario (Limpiar) de los filtros */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+}
+

@@ -1,4 +1,4 @@
-﻿namespace LinkUpPro.Core.Application.ViewModels.Social
+namespace LinkUpPro.Core.Application.ViewModels.Social
 {
     public class FeedFiltroViewModel
     {
@@ -8,5 +8,6 @@
         public DateTime? FechaHasta { get; set; } 
         public int? EstadoEdicionFiltro { get; set; }
         public string? TextoBusquedaAmigo { get; set; }
+        public int? PublicacionIdFiltro { get; set; }
     }
 }

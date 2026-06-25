@@ -46,29 +46,37 @@ namespace LinkUpPro.App.Controllers
         [HttpPost]
         [ActionName("Nueva")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> NuevaPost(string? receptorId, string? buscar)
+        public async Task<IActionResult> NuevaPost(List<string> receptorIds, string? buscar)
         {
             var uid = UsuarioId();
 
-            if (string.IsNullOrEmpty(receptorId))
+            if (receptorIds == null || !receptorIds.Any())
             {
-                ModelState.AddModelError(string.Empty, "Debe seleccionar un usuario para enviar la solicitud de amistad.");
+                ModelState.AddModelError(string.Empty, "Debe seleccionar al menos un usuario para enviar la solicitud de amistad.");
                 ViewBag.Usuarios = await _solicitudService.ObtenerUsuariosDisponiblesAsync(uid, buscar);
                 ViewBag.Buscar = buscar;
                 return View();
             }
 
-            var resultado = await _solicitudService.EnviarSolicitudAsync(uid, receptorId);
+            int countExitos = 0;
+            string lastError = "";
 
-            if (!resultado.Exitoso)
+            foreach (var receptorId in receptorIds)
             {
-                ModelState.AddModelError(string.Empty, resultado.Mensaje);
+                var resultado = await _solicitudService.EnviarSolicitudAsync(uid, receptorId);
+                if (resultado.Exitoso) countExitos++;
+                else lastError = resultado.Mensaje;
+            }
+
+            if (countExitos == 0)
+            {
+                ModelState.AddModelError(string.Empty, string.IsNullOrEmpty(lastError) ? "Error al enviar solicitudes." : lastError);
                 ViewBag.Usuarios = await _solicitudService.ObtenerUsuariosDisponiblesAsync(uid, buscar);
                 ViewBag.Buscar = buscar;
                 return View();
             }
 
-            TempData["Exito"] = resultado.Mensaje;
+            TempData["Exito"] = $"Se han enviado {countExitos} solicitudes de amistad correctamente.";
             return RedirectToAction("Index");
         }
 

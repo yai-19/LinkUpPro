@@ -43,13 +43,13 @@
             }
             else
             {
-                <p class="sol-hint">Selecciona un usuario para enviarle una solicitud de amistad.</p>
+                <p class="sol-hint">Selecciona uno o más usuarios para enviarles una solicitud de amistad.</p>
                 <div class="sol-list">
                     @foreach (var u in usuarios)
                     {
                         var foto = string.IsNullOrEmpty(u.Foto) ? "/img/default-avatar.png" : u.Foto;
                         <label class="sol-card sol-card-selectable">
-                            <input type="radio" name="receptorId" value="@u.Id" class="sol-radio" />
+                            <input type="checkbox" name="receptorIds" value="@u.Id" class="sol-radio" />
                             <img src="@foto" alt="@u.Nombre" class="sol-avatar" />
                             <div class="sol-info">
                                 <p class="sol-nombre">@u.Nombre @u.Apellidos</p>
@@ -75,10 +75,10 @@
 
 
         <div class="form-actions" style="margin-top:1rem;">
-            <a asp-action="Index" id="btnVolverSolicitudes" class="btn-secondary">← Volver atrás</a>
+            <a asp-action="Index" id="btnVolverSolicitudes" class="btn-secondary">Volver atrás</a>
             @if (usuarios.Any())
             {
-                <button type="submit" id="btnEnviarSolicitud" class="btn-primary">Enviar solicitud</button>
+                <button type="submit" id="btnEnviarSolicitud" class="btn-primary">Enviar solicitudes</button>
             }
         </div>
     </form>
