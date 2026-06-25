@@ -1,12 +1,12 @@
-﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LinkUpPro.Core.Application.ViewModels.Battleship
 {
-    internal class TableroViewModel
+    public class TableroViewModel
     {
+        public int PartidaId { get; set; }
+        public List<CeldaViewModel> Celdas { get; set; } = new();
+        public string? MensajeEstado { get; set; }
+        public bool PermiteInteraccion { get; set; }
     }
 }

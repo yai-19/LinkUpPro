@@ -21,7 +21,7 @@ namespace LinkUpPro.Infrastructure.Persistence.Repositories.Battleship
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
 
-        public async Task<List<Partida>> ObtenerActivasPorUsuarioAsync(int usuarioId)
+        public async Task<List<Partida>> ObtenerActivasPorUsuarioAsync(string usuarioId)
         {
             return await _dbContext.Set<Partida>()
                 .Where(p => (p.Jugador1Id == usuarioId || p.Jugador2Id == usuarioId)
@@ -30,7 +30,7 @@ namespace LinkUpPro.Infrastructure.Persistence.Repositories.Battleship
                 .ToListAsync();
         }
 
-        public async Task<List<Partida>> ObtenerHistorialPorUsuarioAsync(int usuarioId)
+        public async Task<List<Partida>> ObtenerHistorialPorUsuarioAsync(string usuarioId)
         {
             return await _dbContext.Set<Partida>()
                 .Where(p => (p.Jugador1Id == usuarioId || p.Jugador2Id == usuarioId)
@@ -39,7 +39,7 @@ namespace LinkUpPro.Infrastructure.Persistence.Repositories.Battleship
                 .ToListAsync();
         }
 
-        public async Task<bool> ExistePartidaActivaEntreUsuariosAsync(int usuario1Id, int usuario2Id)
+        public async Task<bool> ExistePartidaActivaEntreUsuariosAsync(string usuario1Id, string usuario2Id)
         {
             return await _dbContext.Set<Partida>()
                 .AnyAsync(p =>

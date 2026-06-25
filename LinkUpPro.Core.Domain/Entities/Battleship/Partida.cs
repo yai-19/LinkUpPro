@@ -8,8 +8,8 @@ namespace LinkUpPro.Core.Domain.Entities.Battleship
     {
         public int Id { get; set; }
 
-        public int Jugador1Id { get; set; }
-        public int Jugador2Id { get; set; }
+        public string Jugador1Id { get; set; } = string.Empty;
+        public string Jugador2Id { get; set; } = string.Empty;
 
         public EstadoPartida Estado { get; set; } = EstadoPartida.EnPosicionamiento;
 

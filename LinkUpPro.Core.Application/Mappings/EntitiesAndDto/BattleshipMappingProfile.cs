@@ -11,6 +11,8 @@ namespace LinkUpPro.Core.Application.Mappings.EntitiesAndDto
             CreateMap<Partida, PartidaDto>()
                 .ForMember(dest => dest.Estado, opt => opt.MapFrom(src => src.Estado.ToString()))
                 .ForMember(dest => dest.DuracionEnHoras, opt => opt.Ignore())
+                .ForMember(dest => dest.Jugador1, opt => opt.Ignore())
+                .ForMember(dest => dest.Jugador2, opt => opt.Ignore())
                 .ReverseMap()
                 .ForMember(dest => dest.Estado, opt => opt.Ignore())
                 .ForMember(dest => dest.Barcos, opt => opt.Ignore())

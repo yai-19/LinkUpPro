@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace LinkUpPro.Core.Application.ViewModels.Battleship
 {
-    internal class PosicionarBarcoViewModel
+    public class PosicionarBarcoViewModel
     {
+        public int PartidaId { get; set; }
+        public int BarcoId { get; set; }
+        public string TipoBarco { get; set; } = null!;
+        public int TamanoBarco { get; set; }
+        public TableroViewModel Tablero { get; set; } = null!;
     }
 }

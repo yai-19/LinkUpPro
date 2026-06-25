@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace LinkUpPro.Core.Application.ViewModels.Battleship
 {
-    internal class AtaqueViewModel
+    public class AtaqueViewModel
     {
+        public int PartidaId { get; set; }
+        public TableroViewModel TableroAtaque { get; set; } = null!;
+        public string NombreUsuarioOponente { get; set; } = string.Empty;
     }
 }
