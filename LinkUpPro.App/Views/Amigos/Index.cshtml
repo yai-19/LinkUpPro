@@ -470,14 +470,24 @@
                                             @if (pub.PermiteComentarios)
                                             {
                                                 <button type="button" class="comment-action" onclick="showReplyForm(@com.Id)">Responder</button>
+                                                @if (com.UsuarioId == currentUserId)
+                                                {
+                                                    <button type="button" class="comment-action text-primary" onclick="showEditForm('c' + @com.Id)">Editar</button>
+                                                    <form method="post" asp-controller="Publicacion" asp-action="EliminarComentario" class="d-inline" onsubmit="return confirm('¿Eliminar?');">
+                                                        <input type="hidden" name="id" value="@com.Id" />
+                                                        <button type="submit" class="comment-action text-danger">Eliminar</button>
+                                                    </form>
+                                                }
                                             }
-                                            @if (com.UsuarioId == currentUserId)
-                                            {
-                                                <form method="post" asp-controller="Publicacion" asp-action="EliminarComentario" class="d-inline" onsubmit="return confirm('¿Eliminar?');">
-                                                    <input type="hidden" name="id" value="@com.Id" />
-                                                    <button type="submit" class="comment-action text-danger">Eliminar</button>
-                                                </form>
-                                            }
+                                        </div>
+
+                                        <div id="edit-form-c@(com.Id)" style="display:none;" class="mt-2">
+                                            <form method="post" asp-controller="Publicacion" asp-action="EditarComentario" class="comment-form">
+                                                <input type="hidden" name="Id" value="@com.Id" />
+                                                <input type="text" name="Contenido" class="comment-input" value="@com.Contenido" required maxlength="500" />
+                                                <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="showEditForm('c' + @com.Id)">Cancelar</button>
+                                                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Guardar</button>
+                                            </form>
                                         </div>
 
                                         <div id="reply-form-@com.Id" style="display:none;" class="mt-2">
@@ -504,14 +514,23 @@
                                                         @if (pub.PermiteComentarios)
                                                         {
                                                             <button type="button" class="comment-action" onclick="showReplyForm('r'+@resp.Id)">Responder</button>
+                                                            @if (resp.UsuarioId == currentUserId)
+                                                            {
+                                                                <button type="button" class="comment-action text-primary" onclick="showEditForm('r' + @resp.Id)">Editar</button>
+                                                                <form method="post" asp-controller="Publicacion" asp-action="EliminarRespuesta" class="d-inline" onsubmit="return confirm('¿Eliminar?');">
+                                                                    <input type="hidden" name="id" value="@resp.Id" />
+                                                                    <button type="submit" class="comment-action text-danger">Eliminar</button>
+                                                                </form>
+                                                            }
                                                         }
-                                                        @if (resp.UsuarioId == currentUserId)
-                                                        {
-                                                            <form method="post" asp-controller="Publicacion" asp-action="EliminarRespuesta" class="d-inline" onsubmit="return confirm('¿Eliminar?');">
-                                                                <input type="hidden" name="id" value="@resp.Id" />
-                                                                <button type="submit" class="comment-action text-danger">Eliminar</button>
-                                                            </form>
-                                                        }
+                                                    </div>
+                                                    <div id="edit-form-r@(resp.Id)" style="display:none;" class="mt-2">
+                                                        <form method="post" asp-controller="Publicacion" asp-action="EditarRespuesta" class="comment-form">
+                                                            <input type="hidden" name="Id" value="@resp.Id" />
+                                                            <input type="text" name="Contenido" class="comment-input" value="@resp.Contenido" required maxlength="500" />
+                                                            <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="showEditForm('r' + @resp.Id)">Cancelar</button>
+                                                            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Guardar</button>
+                                                        </form>
                                                     </div>
                                                     <div id="reply-form-r@(resp.Id)" style="display:none;" class="mt-2">
                                                         <form method="post" asp-controller="Publicacion" asp-action="Responder" class="comment-form">
@@ -605,6 +624,16 @@
         }
         function showReplyForm(id) {
             var el = document.getElementById('reply-form-' + id);
+            if (el.style.display === "none") {
+                el.style.display = "block";
+                el.querySelector('input[type="text"]').focus();
+            } else {
+                el.style.display = "none";
+            }
+        }
+
+        function showEditForm(id) {
+            var el = document.getElementById('edit-form-' + id);
             if (el.style.display === "none") {
                 el.style.display = "block";
                 el.querySelector('input[type="text"]').focus();

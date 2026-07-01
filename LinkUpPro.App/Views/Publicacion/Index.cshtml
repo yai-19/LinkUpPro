@@ -502,11 +502,22 @@
                                     
                                     @if (com.UsuarioId == currentUserId)
                                     {
+                                        <button type="button" class="comment-action text-primary" onclick="showEditForm('c' + @com.Id)">Editar</button>
                                         <form method="post" asp-action="EliminarComentario" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar el comentario?');">
                                             <input type="hidden" name="id" value="@com.Id" />
                                             <button type="submit" class="comment-action text-danger">Eliminar</button>
                                         </form>
                                     }
+                                </div>
+
+                                <!-- Formulario oculto para editar el comentario -->
+                                <div id="edit-form-c@(com.Id)" style="display:none;" class="mt-2">
+                                    <form method="post" asp-action="EditarComentario" class="comment-form">
+                                        <input type="hidden" name="Id" value="@com.Id" />
+                                        <input type="text" name="Contenido" class="comment-input" value="@com.Contenido" required maxlength="500" />
+                                        <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="showEditForm('c' + @com.Id)">Cancelar</button>
+                                        <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Guardar</button>
+                                    </form>
                                 </div>
 
                                 <!-- Formulario oculto para responder al comentario -->
@@ -539,11 +550,22 @@
                                                 }
                                                 @if (resp.UsuarioId == currentUserId)
                                                 {
+                                                    <button type="button" class="comment-action text-primary" onclick="showEditForm('r' + @resp.Id)">Editar</button>
                                                     <form method="post" asp-action="EliminarRespuesta" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar?');">
                                                         <input type="hidden" name="id" value="@resp.Id" />
                                                         <button type="submit" class="comment-action text-danger">Eliminar</button>
                                                     </form>
                                                 }
+                                            </div>
+
+                                            <!-- Formulario oculto para editar la respuesta -->
+                                            <div id="edit-form-r@(resp.Id)" style="display:none;" class="mt-2">
+                                                <form method="post" asp-action="EditarRespuesta" class="comment-form">
+                                                    <input type="hidden" name="Id" value="@resp.Id" />
+                                                    <input type="text" name="Contenido" class="comment-input" value="@resp.Contenido" required maxlength="500" />
+                                                    <button type="button" class="btn btn-sm btn-secondary rounded-pill px-3" onclick="showEditForm('r' + @resp.Id)">Cancelar</button>
+                                                    <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">Guardar</button>
+                                                </form>
                                             </div>
 
                                             <div id="reply-form-r@(resp.Id)" style="display:none;" class="mt-2">
@@ -589,6 +611,16 @@
 
         function showReplyForm(id) {
             var el = document.getElementById('reply-form-' + id);
+            if (el.style.display === "none") {
+                el.style.display = "block";
+                el.querySelector('input[type="text"]').focus();
+            } else {
+                el.style.display = "none";
+            }
+        }
+
+        function showEditForm(id) {
+            var el = document.getElementById('edit-form-' + id);
             if (el.style.display === "none") {
                 el.style.display = "block";
                 el.querySelector('input[type="text"]').focus();
