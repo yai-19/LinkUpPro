@@ -15,5 +15,7 @@ namespace LinkUpPro.Core.Application.ViewModels.Battleship
         public string NombreUsuarioAmigo { get; set; } = string.Empty;
         public DateTime FechaInicio { get; set; }
         public double HorasJugando { get; set; }
+        public string Estado { get; set; } = string.Empty;
+        public bool TieneBarcosPendientes { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -34,8 +34,8 @@ namespace LinkUpPro.Infrastructure.Persistence.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Jugador1Id = table.Column<int>(type: "int", nullable: false),
-                    Jugador2Id = table.Column<int>(type: "int", nullable: false),
+                    Jugador1Id = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
+                    Jugador2Id = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
                     Estado = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
                     NumeroJugadorTurnoActual = table.Column<int>(type: "int", nullable: false),
                     FechaAsignacionTurno = table.Column<DateTime>(type: "datetime2", nullable: false),

@@ -144,6 +144,7 @@ namespace LinkUpPro.Infrastructure.Identity.Service
 
 
             var urlActivacion = await ObtenerUrlActivacionAsync(usuario, origen);
+            Console.WriteLine($"[ACTIVATION LINK FOR {usuario.UserName}]: {urlActivacion}");
             var html = GenerarPlantillaCorreo(
                 $"¡Hola, {usuario.Nombre} {usuario.Apellidos}! 👋",
                 "Gracias por registrarte en <strong style='color:#818cf8;'>LinkUpPro</strong>. Estás a un solo paso de activar tu cuenta y comenzar a conectar con profesionales de todo el mundo.",
@@ -220,6 +221,7 @@ namespace LinkUpPro.Infrastructure.Identity.Service
             }
 
             var urlActivacion = await ObtenerUrlActivacionAsync(usuario, peticion.Origen!);
+            Console.WriteLine($"[RESEND ACTIVATION LINK FOR {usuario.UserName}]: {urlActivacion}");
             var html = GenerarPlantillaCorreo(
                 $"¡Hola, {usuario.Nombre}! 👋",
                 "Has solicitado un nuevo enlace para activar tu cuenta en <strong style='color:#818cf8;'>LinkUpPro</strong>.",
@@ -254,6 +256,7 @@ namespace LinkUpPro.Infrastructure.Identity.Service
 
 
             var urlReset = await ObtenerUrlResetContrasenaAsync(usuario, peticion.Origen!);
+            Console.WriteLine($"[RESET PASSWORD LINK FOR {usuario.UserName}]: {urlReset}");
             var html = GenerarPlantillaCorreo(
                 $"¡Hola, {usuario.Nombre}! 🔒",
                 "Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en <strong style='color:#818cf8;'>LinkUpPro</strong>.",
