@@ -111,11 +111,15 @@ namespace LinkUpPro.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("FechaInicio")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Jugador1Id")
-                        .HasColumnType("int");
+                    b.Property<string>("Jugador1Id")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("Jugador2Id")
-                        .HasColumnType("int");
+                    b.Property<string>("Jugador2Id")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int?>("NumeroJugadorGanador")
                         .HasColumnType("int");
