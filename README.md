@@ -7,9 +7,9 @@
 
 | Nombre | Matrícula |
 |---------|-----------|
-| Aliandy Jiménez | 2025-1018 |
-| Waldin Ceballos | 2025-1112 |
-| Yailyn Santana | 2025-1104 |
+| Yailyn Santana |
+| Waldin Ceballos |
+| Aliandy Jiménez |
 
 ---
 
