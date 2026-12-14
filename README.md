@@ -5,8 +5,8 @@
 
 # Equipo de Desarrollo
 
-| Nombre | Matrícula |
-|---------|-----------|
+| Nombre|
+|---------
 | Yailyn Santana |
 | Waldin Ceballos |
 | Aliandy Jiménez |
