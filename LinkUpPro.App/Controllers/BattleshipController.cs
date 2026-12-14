@@ -77,12 +77,18 @@ namespace LinkUpPro.App.Controllers
 
             var vm = new ListadoPartidasViewModel
             {
-                PartidasActivas = activas.Select(p => new PartidaActivaItemViewModel
-                {
-                    PartidaId = p.Id,
-                    NombreUsuarioAmigo = p.Jugador1.Id == usuarioId ? p.Jugador2.Username : p.Jugador1.Username,
-                    FechaInicio = p.FechaInicio,
-                    HorasJugando = _partidaService.DuracionEnHoras(p)
+                PartidasActivas = activas.Select(p => {
+                    int numeroJugador = p.Jugador1.Id == usuarioId ? 1 : 2;
+                    bool tieneBarcosPendientes = p.Barcos.Any(b => b.NumeroJugador == numeroJugador && !b.Posicionado);
+                    return new PartidaActivaItemViewModel
+                    {
+                        PartidaId = p.Id,
+                        NombreUsuarioAmigo = p.Jugador1.Id == usuarioId ? p.Jugador2.Username : p.Jugador1.Username,
+                        FechaInicio = p.FechaInicio,
+                        HorasJugando = _partidaService.DuracionEnHoras(p),
+                        Estado = p.Estado,
+                        TieneBarcosPendientes = tieneBarcosPendientes
+                    };
                 }).ToList(),
 
                 Historial = new HistorialPartidasViewModel
@@ -183,6 +189,11 @@ namespace LinkUpPro.App.Controllers
                 if (partida == null)
                 {
                     return NotFound();
+                }
+
+                if (partida.Estado == "EnCurso")
+                {
+                    return RedirectToAction(nameof(Atacar), new { partidaId });
                 }
 
                 int numeroJugador = partida.Jugador1.Id == usuarioId ? 1 : 2;
@@ -307,6 +318,13 @@ namespace LinkUpPro.App.Controllers
                 if (partida == null)
                 {
                     return NotFound();
+                }
+
+                int numeroJugador = partida.Jugador1.Id == usuarioId ? 1 : 2;
+                var pendientes = await _posicionamientoService.ObtenerNoPosicionadosAsync(partidaId, numeroJugador);
+                if (pendientes.Any())
+                {
+                    return RedirectToAction(nameof(SeleccionarBarco), new { partidaId });
                 }
 
                 await _partidaService.ValidarYProcesarAbandonoAsync(partidaId);

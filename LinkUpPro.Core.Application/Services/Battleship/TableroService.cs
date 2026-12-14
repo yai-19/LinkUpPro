@@ -109,8 +109,9 @@ namespace LinkUpPro.Core.Application.Services.Battleship
             string? mensaje = partida.Estado switch
             {
                 EstadoPartida.Finalizada => null,
+                EstadoPartida.EnPosicionamiento => "Fase de posicionamiento: esperando a que el oponente coloque sus barcos",
                 _ when esElTurnoDelJugador => null,
-                _ => $"Es turno del jugador {partida.NumeroJugadorTurnoActual} de atacar"
+                _ => "Es el turno de tu oponente de atacar"
             };
 
             return new TableroDto

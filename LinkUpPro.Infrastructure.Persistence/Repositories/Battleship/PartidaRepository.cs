@@ -1,4 +1,4 @@
-﻿using LinkUpPro.Core.Domain.Common.Enums.Battleship;
+using LinkUpPro.Core.Domain.Common.Enums.Battleship;
 using LinkUpPro.Core.Domain.Entities.Battleship;
 using LinkUpPro.Core.Domain.Interfaces.Battleship;
 using LinkUpPro.Infrastructure.Persistence.Contexts;
@@ -24,6 +24,9 @@ namespace LinkUpPro.Infrastructure.Persistence.Repositories.Battleship
         public async Task<List<Partida>> ObtenerActivasPorUsuarioAsync(string usuarioId)
         {
             return await _dbContext.Set<Partida>()
+                .Include(p => p.Barcos)
+                    .ThenInclude(b => b.Posiciones)
+                .Include(p => p.Ataques)
                 .Where(p => (p.Jugador1Id == usuarioId || p.Jugador2Id == usuarioId)
                             && p.Estado != EstadoPartida.Finalizada)
                 .OrderByDescending(p => p.FechaInicio)
@@ -33,6 +36,9 @@ namespace LinkUpPro.Infrastructure.Persistence.Repositories.Battleship
         public async Task<List<Partida>> ObtenerHistorialPorUsuarioAsync(string usuarioId)
         {
             return await _dbContext.Set<Partida>()
+                .Include(p => p.Barcos)
+                    .ThenInclude(b => b.Posiciones)
+                .Include(p => p.Ataques)
                 .Where(p => (p.Jugador1Id == usuarioId || p.Jugador2Id == usuarioId)
                             && p.Estado == EstadoPartida.Finalizada)
                 .OrderByDescending(p => p.FechaFin)

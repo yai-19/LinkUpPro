@@ -52,11 +52,26 @@
                                 <td>@partida.FechaInicio.ToString("g")</td>
                                 <td>@partida.HorasJugando hrs</td>
                                 <td class="text-end">
-                                    <a asp-action="SeleccionarBarco" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-primary rounded-pill px-3">
-                                        Entrar a Partida
-                                    </a>
-                                    <a asp-action="ConfirmarRendicion" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-danger rounded-pill px-3 ms-1">
-                                        Rendirse
+                                    @if (partida.Estado == "EnCurso")
+                                    {
+                                        <a asp-action="Atacar" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-primary rounded-pill px-3">
+                                            <i class='bx bx-play-circle'></i> Jugar
+                                        </a>
+                                    }
+                                    else if (partida.Estado == "EnPosicionamiento" && partida.TieneBarcosPendientes)
+                                    {
+                                        <a asp-action="SeleccionarBarco" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-warning rounded-pill px-3 text-dark fw-semibold">
+                                            <i class='bx bx-map-pin'></i> Colocar Barcos
+                                        </a>
+                                    }
+                                    else if (partida.Estado == "EnPosicionamiento" && !partida.TieneBarcosPendientes)
+                                    {
+                                        <a asp-action="Atacar" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-info text-white rounded-pill px-3">
+                                            <i class='bx bx-time-five'></i> Esperando Oponente
+                                        </a>
+                                    }
+                                    <a asp-action="ConfirmarRendicion" asp-route-partidaId="@partida.PartidaId" class="btn btn-sm btn-danger rounded-pill px-3 ms-1" title="Rendirse">
+                                        <i class='bx bx-flag'></i> Rendirse
                                     </a>
                                 </td>
                             </tr>
